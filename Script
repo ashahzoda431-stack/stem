@@ -1,0 +1,6 @@
+bash
+
+mkdir -p /home/claude/steamlab_v3 && echo "ready"
+Output
+
+ready

@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>STEAMLab.uz – STEAM Ta'lim Platformasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --blue:#1A73E8;--blue2:#4285F4;--blue-l:#E8F0FE;
+  --green:#1E8E3E;--green-l:#E6F4EA;
+  --orange:#F9AB00;--orange-l:#FEF7E0;
+  --red:#D93025;--red-l:#FCE8E6;
+  --purple:#7B2FBE;--purple-l:#F3E8FD;
+  --teal:#00897B;--teal-l:#E0F2F1;
+  --bg:#F0F4F9;--surface:#fff;--surface2:#F8F9FA;
+  --border:#DADCE0;--border2:#E8EAED;
+  --text:#202124;--text2:#3C4043;--text3:#5F6368;--text4:#80868B;
+  --shadow:0 1px 3px rgba(60,64,67,.12),0 4px 8px rgba(60,64,67,.08);
+  --r:10px;--r2:16px;--r3:20px;
+  --font:'Inter',sans-serif;--fdisp:'Space Grotesk',sans-serif;--fmono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px}
+h1,h2,h3,h4{font-family:var(--fdisp);line-height:1.25}
+h1{font-size:26px;font-weight:700}h2{font-size:20px;font-weight:700}
+h3{font-size:16px;font-weight:600}h4{font-size:14px;font-weight:600}
+a{color:var(--blue);text-decoration:none}
+button{cursor:pointer;font-family:var(--font)}
+input,select,textarea{font-family:var(--font)}
+/* Layout */
+#app{display:flex;flex-direction:column;min-height:100vh}
+.shell{display:flex;flex:1}
+/* Navbar */
+.navbar{height:64px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px;position:sticky;top:0;z-index:200;box-shadow:0 1px 3px rgba(60,64,67,.08)}
+.logo{display:flex;align-items:center;gap:10;cursor:pointer;flex-shrink:0}
+.logo-icon{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#1A73E8,#1E8E3E);display:flex;align-items:center;justify-content:center;font-size:20px}
+.logo-text{font-family:var(--fdisp);font-weight:700;font-size:18px;color:var(--blue)}
+.logo-sub{font-size:10px;color:var(--text3);letter-spacing:.05em}
+.nav-search{flex:1;max-width:460px;position:relative}
+.nav-search input{width:100%;padding:8px 12px 8px 38px;background:#F1F3F4;border:1.5px solid transparent;border-radius:24px;font-size:14px;outline:none;transition:.2s}
+.nav-search input:focus{background:#fff;border-color:var(--blue)}
+.nav-search .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text4);font-size:16px}
+.nav-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.nav-notif{position:relative}
+.notif-dot{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid #fff}
+.profile-btn{display:flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;border-radius:24px;padding:4px 10px;transition:.15s}
+.profile-btn:hover{background:var(--surface2)}
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--fdisp);flex-shrink:0}
+.av-sm{width:32px;height:32px;font-size:12px}
+.av-md{width:40px;height:40px;font-size:15px}
+.av-lg{width:56px;height:56px;font-size:20px}
+/* Dropdown */
+.dropdown{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:1px solid var(--border);border-radius:var(--r2);box-shadow:0 4px 20px rgba(0,0,0,.12);z-index:300;overflow:hidden;animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* Sidebar */
+.sidebar{width:240px;min-height:calc(100vh - 64px);background:#fff;border-right:1px solid var(--border);padding:10px 0;flex-shrink:0;overflow-y:auto;position:sticky;top:64px;height:calc(100vh - 64px)}
+.sitem{display:flex;align-items:center;gap:12px;padding:10px 16px;margin:2px 8px;border-radius:var(--r);font-size:14px;font-weight:500;color:var(--text3);cursor:pointer;transition:.15s;border:none;background:none;width:calc(100% - 16px);text-align:left}
+.sitem:hover{background:var(--blue-l);color:var(--blue)}
+.sitem.active{background:var(--blue-l);color:var(--blue);font-weight:600}
+.sitem .ico{font-size:17px;width:22px;text-align:center}
+/* Main content */
+.main{flex:1;overflow-y:auto;min-width:0}
+.page{padding:24px 28px;max-width:1080px}
+/* Cards */
+.card{background:#fff;border:1px solid var(--border2);border-radius:var(--r2);padding:20px}
+.card-sm{background:#fff;border:1px solid var(--border2);border-radius:var(--r);padding:14px 16px}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:50px;font-size:14px;font-weight:500;border:none;cursor:pointer;transition:.18s;white-space:nowrap;font-family:var(--font)}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:#1557b0}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover{background:#155d2b}
+.btn-outline{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.btn-outline:hover{background:var(--blue-l)}
+.btn-ghost{background:transparent;color:var(--text3);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-sm{padding:6px 14px;font-size:13px}
+.btn-lg{padding:12px 28px;font-size:15px}
+.btn-icon{background:none;border:none;padding:8px;border-radius:var(--r);color:var(--text3);transition:.15s}
+.btn-icon:hover{background:var(--surface2);color:var(--text)}
+/* Forms */
+.input{width:100%;padding:10px 14px;background:#fff;border:1.5px solid var(--border);border-radius:var(--r);font-size:14px;color:var(--text);outline:none;transition:.15s}
+.input:focus{border-color:var(--blue)}
+.input::placeholder{color:var(--text4)}
+textarea.input{resize:vertical;min-height:100px}
+.label{display:block;font-size:13px;font-weight:500;color:var(--text2);margin-bottom:5px}
+.fg{margin-bottom:16px}
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:50px;font-size:12px;font-weight:600}
+.bg-blue{background:var(--blue-l);color:var(--blue)}
+.bg-green{background:var(--green-l);color:var(--green)}
+.bg-orange{background:var(--orange-l);color:#B45309}
+.bg-red{background:var(--red-l);color:var(--red)}
+.bg-purple{background:var(--purple-l);color:var(--purple)}
+.bg-teal{background:var(--teal-l);color:var(--teal)}
+/* Grid */
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+/* Progress */
+.progress{height:8px;background:var(--border2);border-radius:50px;overflow:hidden}
+.pf{height:100%;border-radius:50px;transition:width .6s ease}
+.pf-blue{background:var(--blue)}.pf-green{background:var(--green)}.pf-orange{background:var(--orange)}
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border2);margin-bottom:20px}
+.tab{padding:10px 18px;font-size:14px;font-weight:500;color:var(--text3);cursor:pointer;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.15s}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab:hover:not(.active){color:var(--text2);background:var(--surface2)}
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:500;padding:16px}
+.modal{background:#fff;border-radius:var(--r3);box-shadow:0 8px 40px rgba(0,0,0,.2);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;animation:fadeIn .18s ease}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:18px 24px 14px;border-bottom:1px solid var(--border2)}
+.mb{padding:18px 24px}
+.mf{padding:14px 24px 18px;border-top:1px solid var(--border2);display:flex;justify-content:flex-end;gap:10px}
+/* Table */
+table{width:100%;border-collapse:collapse}
+th{padding:11px 14px;text-align:left;font-size:12px;font-weight:600;color:var(--text3);background:var(--surface2);border-bottom:2px solid var(--border2)}
+td{padding:10px 14px;border-bottom:1px solid var(--border2);font-size:13px}
+tr:hover td{background:#FAFAFA}
+/* Stat card */
+.stat-card{background:#fff;border:1.5px solid var(--border2);border-radius:var(--r2);padding:16px 18px;display:flex;align-items:center;gap:14px;transition:.2s}
+.stat-card:hover{box-shadow:var(--shadow)}
+.stat-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+/* Code editor area */
+.code-area{font-family:var(--fmono);font-size:13px;line-height:1.7;background:#1e1e2e;color:#cdd6f4;border:1px solid #313244;border-radius:var(--r);padding:16px;width:100%;resize:vertical;min-height:220px;outline:none;tab-size:4}
+/* Animations */
+@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.slide-in{animation:slideIn .2s ease}
+.pop-in{animation:popIn .15s ease}
+/* Login page */
+.login-page{min-height:100vh;background:linear-gradient(135deg,#E8F0FE 0%,#E6F4EA 60%,#F0F4F9 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{background:#fff;border-radius:24px;box-shadow:0 4px 32px rgba(0,0,0,.1);width:100%;max-width:440px;overflow:hidden}
+/* Helper */
+.flex{display:flex}.ai-c{align-items:center}.jb{justify-content:space-between}.g8{gap:8px}.g12{gap:12px}.g16{gap:16px}.g20{gap:20px}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}.mt24{margin-top:24px}
+.mb4{margin-bottom:4px}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}
+.tc{text-align:center}.fs12{font-size:12px}.fs13{font-size:13px}.fw6{font-weight:600}.fw7{font-weight:700}
+.c-blue{color:var(--blue)}.c-green{color:var(--green)}.c-red{color:var(--red)}.c-muted{color:var(--text3)}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w100{width:100%}.rounded{border-radius:var(--r)}.shadow{box-shadow:var(--shadow)}
+/* Responsive */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .g3,.g4{grid-template-columns:repeat(2,1fr)}
+  .g2{grid-template-columns:1fr}
+  .page{padding:16px}
+}
+@media(max-width:480px){
+  .g3,.g4,.g2{grid-template-columns:1fr}
+  h1{font-size:20px}h2{font-size:17px}
+}
+/* Scratch blocks */
+.block{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;cursor:grab;font-size:13px;font-weight:600;color:#fff;margin:4px;user-select:none;transition:.15s}
+.block:hover{opacity:.85;transform:translateY(-1px)}
+.block-motion{background:#4C97FF}.block-looks{background:#9966FF}.block-sound{background:#CF63CF}
+.block-event{background:#FFAB19}.block-control{background:#FFAB19}.block-sense{background:#5CB1D6}
+.block-math{background:#59C059}.block-var{background:#FF8C1A}
+/* 3D canvas placeholder */
+.canvas3d{background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#89b4fa;font-family:var(--fmono)}
+/* Lab experiment */
+.exp-card{background:#fff;border:2px solid var(--border2);border-radius:var(--r2);padding:16px;cursor:pointer;transition:.2s;text-align:center}
+.exp-card:hover{border-color:var(--blue);box-shadow:0 4px 16px rgba(26,115,232,.1);transform:translateY(-2px)}
+/* Circuit components */
+.comp-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px;background:#fff;border:1.5px solid var(--border);border-radius:var(--r);cursor:pointer;font-size:12px;font-weight:500;color:var(--text2);transition:.15s;min-width:70px}
+.comp-btn:hover{border-color:var(--blue);background:var(--blue-l);color:var(--blue)}
+/* Portfolio */
+.portfolio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+/* Certificate */
+.cert-card{background:linear-gradient(135deg,#667eea,#764ba2);border-radius:var(--r2);padding:24px;color:#fff;position:relative;overflow:hidden}
+.cert-card::before{content:'★';position:absolute;right:-10px;top:-10px;font-size:80px;opacity:.1}
+/* Leaderboard */
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r);transition:.15s}
+.lb-row:hover{background:var(--surface2)}
+.lb-row.me{background:var(--blue-l)}
+/* Notification panel */
+.notif-panel{width:320px;padding:0}
+.notif-item{padding:12px 16px;display:flex;gap:10px;border-bottom:1px solid var(--border2);cursor:pointer;transition:.1s}
+.notif-item:hover{background:var(--surface2)}
+/* Competition card */
+.comp-card{background:#fff;border:1.5px solid var(--border2);border-radius:var(--r2);padding:18px;transition:.2s}
+.comp-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+/* AI chat */
+.ai-msg{padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6;max-width:85%}
+.ai-msg.ai{background:var(--blue-l);color:var(--text2);border-bottom-left-radius:4px}
+.ai-msg.user{background:var(--blue);color:#fff;border-bottom-right-radius:4px;margin-left:auto}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ============================================================
+// DATA STORE
+// ============================================================
+const DB = {
+  users:[
+    {id:'T001',pass:'teacher1',role:'teacher',name:'Sardor Karimov',subject:'Informatika',av:'SK',color:'#1A73E8'},
+    {id:'T002',pass:'teacher2',role:'teacher',name:'Malika Yusupova',subject:'Matematika',av:'MY',color:'#1E8E3E'},
+    {id:'S001',pass:'student1',role:'student',name:'Jasur Toshmatov',cls:'9-A',av:'JT',color:'#7B2FBE'},
+    {id:'S002',pass:'student2',role:'student',name:'Dilnoza Rahimova',cls:'9-A',av:'DR',color:'#D93025'},
+    {id:'S003',pass:'student3',role:'student',name:'Bobur Mirzayev',cls:'10-B',av:'BM',color:'#00897B'},
+    {id:'S004',pass:'student4',role:'student',name:'Feruza Sultonova',cls:'10-B',av:'FS',color:'#F9AB00'},
+    {id:'A001',pass:'admin1',role:'admin',name:'Akbar Nazarov',av:'AN',color:'#D93025'},
+  ],
+  classes:[
+    {id:'9A',name:'9-A sinf',teacher:'T001',students:28,color:'#1A73E8'},
+    {id:'9B',name:'9-B sinf',teacher:'T001',students:25,color:'#1E8E3E'},
+    {id:'10A',name:'10-A sinf',teacher:'T002',students:30,color:'#7B2FBE'},
+    {id:'10B',name:'10-B sinf',teacher:'T002',students:27,color:'#D93025'},
+  ],
+  assignments:[
+    {id:'A1',title:"Python — Shartli operatorlar",cls:'9A',tid:'T001',sub:'Python',type:'code',deadline:'2025-07-10',max:100,
+     desc:"if/else operatorlaridan foydalanib, sonning juft yoki toq ekanligini aniqlang. Kamida 3 ta misol yozing.",
+     mats:[{type:'video',name:"Python if/else darsi"},{type:'pdf',name:"Python asoslari.pdf"}]},
+    {id:'A2',title:"HTML — Shaxsiy sahifa",cls:'9A',tid:'T001',sub:'Veb',type:'file',deadline:'2025-07-20',max:50,
+     desc:"O'zingiz haqingizda HTML sahifa yarating. Ism, rasm, qiziqishlar bo'limi bo'lsin.",
+     mats:[{type:'pdf',name:"HTML asoslari.pdf"}]},
+    {id:'A3',title:"Arduino — LED yoqish",cls:'9B',tid:'T001',sub:'Arduino',type:'simulator',deadline:'2025-07-15',max:80,
+     desc:"Simulatorda Arduino bilan LED ni yoqing va o'chiring. 1 soniya interval bilan.",
+     mats:[{type:'video',name:"Arduino LED darsi"}]},
+    {id:'A4',title:"Scratch — Animatsiya",cls:'9A',tid:'T001',sub:'Scratch',type:'scratch',deadline:'2025-07-18',max:60,
+     desc:"Scratch da hayvonlar ishtirokida qisqa animatsiya yarating. Kamida 3 ta sprite bo'lsin.",
+     mats:[{type:'video',name:"Scratch asoslari"}]},
+    {id:'A5',title:"Matematik funksiyalar",cls:'10A',tid:'T002',sub:'Matematika',type:'code',deadline:'2025-07-25',max:100,
+     desc:"Python da kvadrat tenglamaning ildizlarini topuvchi funksiya yozing.",mats:[]},
+  ],
+  submissions:[
+    {id:'SB1',aid:'A1',sid:'S001',text:'num = int(input())\nif num % 2 == 0:\n    print("Juft")\nelse:\n    print("Toq")',date:'2025-06-12',score:95,fb:'Juda yaxshi! Kodni optimallashtirish mumkin.',status:'graded'},
+    {id:'SB2',aid:'A2',sid:'S001',text:'index.html fayli',date:'2025-06-14',score:48,fb:'Ajoyib dizayn!',status:'graded'},
+    {id:'SB3',aid:'A4',sid:'S002',text:'',date:null,score:null,fb:'',status:'pending'},
+    {id:'SB4',aid:'A1',sid:'S002',text:'x = 10\nif x > 0:\n    print("Musbat")',date:'2025-06-13',score:null,fb:'',status:'submitted'},
+  ],
+  projects:[
+    {id:'P1',sid:'S001',title:'Aqlli issiqxona',desc:'Arduino sensor va suv tizimi',type:'arduino',score:95,date:'2025-05-20',tags:['Arduino','IoT']},
+    {id:'P2',sid:'S001',title:'Portfolio sayt',desc:'HTML/CSS shaxsiy sayt',type:'web',score:90,date:'2025-05-28',tags:['HTML','CSS']},
+    {id:'P3',sid:'S003',title:"Matematik o'yin",desc:"Scratch da arifmetika o'yini",type:'scratch',score:88,date:'2025-05-15',tags:['Scratch']},
+  ],
+  badges:[
+    {id:'B1',name:'Birinchi Kod',icon:'💻',desc:'Birinchi kodni yozdi',color:'#1A73E8'},
+    {id:'B2',name:'Python Pro',icon:'🐍',desc:"Python asoslarini o'zlashtirdi",color:'#1E8E3E'},
+    {id:'B3',name:'Dizayner',icon:'🎨',desc:'3D model yaratdi',color:'#7B2FBE'},
+    {id:'B4',name:'Arduino Master',icon:'⚡',desc:'Arduino simulatsiyasini bajardi',color:'#F9AB00'},
+    {id:'B5',name:'Jamoachi',icon:'🤝',desc:'Guruh loyihasida ishtirok etdi',color:'#00897B'},
+    {id:'B6',name:"Oltin O'quvchi",icon:'🏆',desc:"Oy reytingida 1-o'rin",color:'#D93025'},
+  ],
+  studentStats:{
+    S001:{pts:1240,lvl:5,badges:['B1','B2','B3'],rank:1,done:8,avg:92},
+    S002:{pts:780,lvl:3,badges:['B1'],rank:4,done:4,avg:76},
+    S003:{pts:1050,lvl:4,badges:['B1','B4'],rank:2,done:6,avg:88},
+    S004:{pts:920,lvl:4,badges:['B1','B2'],rank:3,done:7,avg:84},
+  },
+  leaderboard:[
+    {rank:1,sid:'S001',name:'Jasur Toshmatov',cls:'9-A',pts:1240,av:'JT',color:'#7B2FBE'},
+    {rank:2,sid:'S003',name:'Bobur Mirzayev',cls:'10-B',pts:1050,av:'BM',color:'#00897B'},
+    {rank:3,sid:'S004',name:'Feruza Sultonova',cls:'10-B',pts:920,av:'FS',color:'#F9AB00'},
+    {rank:4,sid:'S002',name:'Dilnoza Rahimova',cls:'9-A',pts:780,av:'DR',color:'#D93025'},
+  ],
+  competitions:[
+    {id:'C1',title:'Respublika Olimpiadasi',sub:'Informatika',deadline:'2025-07-10',status:'open',prize:'1-o\'rin: Noutbuk',parts:45},
+    {id:'C2',title:'STEAM Hackathon 2025',sub:'STEAM',deadline:'2025-07-20',status:'open',prize:'Robot to\'plami',parts:22},
+    {id:'C3',title:'Python Turniri',sub:'Python',deadline:'2025-06-30',status:'open',prize:'Sertifikat + sovg\'a',parts:67},
+    {id:'C4',title:'Maktablar Musobaqasi',sub:'Arduino',deadline:'2025-08-01',status:'soon',prize:'Elektronika to\'plami',parts:15},
+  ],
+  notifications:[
+    {icon:'📚',text:"Yangi topshiriq: Python — Shartli operatorlar",time:'5 daq. oldin'},
+    {icon:'✅',text:"Bahoyingiz qo'yildi: 95/100",time:'1 soat oldin'},
+    {icon:'🏆',text:"Yangi musobaqa e'lon qilindi",time:'3 soat oldin'},
+    {icon:'💬',text:"O'qituvchi izoh qoldirdi",time:'Kecha'},
+  ],
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  user: null,
+  page: 'login',
+  subPage: null,
+  loginStep: 'role', // role | login
+  loginRole: null,
+  loginId: '',
+  loginPass: '',
+  loginErr: '',
+  showPasswd: false,
+  showNotif: false,
+  showProfile: false,
+  assignmentDetail: null,
+  assignmentTab: 'active',
+  newAssignment: {title:'',cls:'',sub:'',type:'code',deadline:'',max:100,desc:''},
+  gradeView: null,
+  gradeScores: {},
+  gradeFeedbacks: {},
+  selectedClass: '9A',
+  codeTab: 'python',
+  code: {
+    python:"# Python dastur\nname = 'Jasur'\nprint(f'Salom, {name}!')\n\n# Tsikl\nfor i in range(1, 6):\n    print(f'{i} * {i} = {i*i}')",
+    javascript:"// JavaScript\nconst name = 'Jasur';\nconsole.log(`Salom, ${name}!`);\n\nconst scores = [95, 87, 92];\nconst avg = scores.reduce((a,b)=>a+b,0)/scores.length;\nconsole.log('O\\'rtacha:', avg.toFixed(1));",
+    cpp:"#include <iostream>\nusing namespace std;\n\nint main() {\n    string name = \"Jasur\";\n    cout << \"Salom, \" << name << \"!\" << endl;\n    for(int i=1;i<=5;i++)\n        cout << i << \"*\" << i << \"=\" << i*i << endl;\n    return 0;\n}",
+    arduino:"// Arduino LED blink\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  Serial.println(\"LED: ON\");\n  delay(1000);\n  digitalWrite(13, LOW);\n  Serial.println(\"LED: OFF\");\n  delay(1000);\n}"
+  },
+  codeOutput: '',
+  codeRunning: false,
+  scratchBlocks: [],
+  labExperiment: null,
+  aiMessages: [{role:'ai',text:"Salom! Men STEAMLab AI Mentoriman 🤖\nSavolingizni yozing — kodlar, topshiriqlar yoki darslar haqida yordam beraman!"}],
+  aiInput: '',
+  modalOpen: null, // 'newAssignment' | 'gradeModal'
+  submittedAssignments: {},
+  submissionText: {},
+  portfolioTab: 'projects',
+};
+
+// ============================================================
+// ROUTER HELPERS
+// ============================================================
+function nav(page, sub=null){
+  state.page = page;
+  state.subPage = sub;
+  state.showNotif = false;
+  state.showProfile = false;
+  render();
+}
+
+// ============================================================
+// RENDER ENGINE
+// ============================================================
+function render(){
+  const app = document.getElementById('app');
+  if(state.page === 'login'){ app.innerHTML = renderLogin(); bindLogin(); return; }
+  app.innerHTML = `
+    <div id="app-shell" style="display:flex;flex-direction:column;min-height:100vh">
+      ${renderNavbar()}
+      <div class="shell">
+        ${renderSidebar()}
+        <main class="main">${renderPage()}</main>
+      </div>
+    </div>
+  `;
+  bindAll();
+}
+
+// ============================================================
+// LOGIN PAGE
+// ============================================================
+function renderLogin(){
+  const roles=[
+    {key:'student',label:"O'quvchi",icon:'🎒',color:'#1E8E3E',bg:'#E6F4EA',hint:'ID: S001 · Parol: student1'},
+    {key:'teacher',label:"O'qituvchi",icon:'👨‍🏫',color:'#1A73E8',bg:'#E8F0FE',hint:'ID: T001 · Parol: teacher1'},
+    {key:'admin',  label:'Administrator',icon:'🛡️',color:'#D93025',bg:'#FCE8E6',hint:'ID: A001 · Parol: admin1'},
+  ];
+  const sel = roles.find(r=>r.key===state.loginRole);
+  return `
+  <div class="login-page">
+    <div style="width:100%;max-width:440px">
+      <div class="tc mb20">
+        <div style="width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,#1A73E8,#1E8E3E);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px">🔬</div>
+        <h1 style="color:#1A73E8">STEAMLab.uz</h1>
+        <p style="color:#5F6368;font-size:14px;margin-top:4px">O'zbekiston STEAM ta'lim platformasi</p>
+      </div>
+      <div class="login-box">
+        ${state.loginStep==='role' ? `
+          <div style="padding:28px">
+            <h2 class="tc mb4">Kirish</h2>
+            <p class="tc c-muted fs13 mb20">Foydalanuvchi turini tanlang</p>
+            ${roles.map(r=>`
+              <button onclick="selectRole('${r.key}')" style="display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;border:2px solid ${r.bg};border-radius:14px;background:${r.bg};cursor:pointer;margin-bottom:10px;transition:.2s;text-align:left"
+                onmouseover="this.style.borderColor='${r.color}';this.style.transform='translateX(4px)'"
+                onmouseout="this.style.borderColor='${r.bg}';this.style.transform='none'">
+                <span style="font-size:26px">${r.icon}</span>
+                <div style="flex:1">
+                  <div style="font-weight:700;font-size:15px;color:${r.color};font-family:var(--fdisp)">${r.label}</div>
+                  <div style="font-size:12px;color:var(--text3);margin-top:2px">${r.hint}</div>
+                </div>
+                <div style="width:30px;height:30px;border-radius:50%;background:${r.color};display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px">→</div>
+              </button>
+            `).join('')}
+          </div>
+        ` : `
+          <div>
+            <div style="padding:16px 20px 0;display:flex;align-items:center;gap:10">
+              <button onclick="state.loginStep='role';render()" class="btn btn-ghost btn-sm">← Orqaga</button>
+              <span style="font-size:18px">${sel?.icon}</span>
+              <span style="font-weight:600;color:${sel?.color}">${sel?.label} sifatida kirish</span>
+            </div>
+            <div style="padding:20px">
+              ${state.loginErr?`<div style="background:#FCE8E6;border:1px solid #f5c6c3;border-radius:10px;padding:10px 14px;color:#D93025;font-size:13px;margin-bottom:14px">⚠️ ${state.loginErr}</div>`:''}
+              <div class="fg">
+                <label class="label">Foydalanuvchi ID</label>
+                <input id="inp-id" class="input" placeholder="${state.loginRole==='student'?'S001':state.loginRole==='teacher'?'T001':'A001'}" value="${state.loginId}" oninput="state.loginId=this.value"/>
+              </div>
+              <div class="fg">
+                <label class="label">Parol</label>
+                <div style="position:relative">
+                  <input id="inp-pass" class="input" type="${state.showPasswd?'text':'password'}" placeholder="Parolni kiriting" value="${state.loginPass}" oninput="state.loginPass=this.value" onkeydown="if(event.key==='Enter')doLogin()" style="padding-right:44px"/>
+                  <button onclick="state.showPasswd=!state.showPasswd;render()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px">${state.showPasswd?'🙈':'👁️'}</button>
+                </div>
+              </div>
+              <button onclick="doLogin()" class="btn btn-primary w100" style="justify-content:center;margin-top:4px">🔐 Kirish</button>
+              <div style="margin-top:14px;padding:10px 12px;background:${sel?.bg};border-radius:10px;font-size:12px;color:var(--text3)">
+                <strong>Demo:</strong> ${sel?.hint}
+              </div>
+            </div>
+          </div>
+        `}
+      </div>
+      <p class="tc mt16 fs12 c-muted">© 2025 STEAMLab.uz</p>
+    </div>
+  </div>`;
+}
+
+function bindLogin(){
+  // focus first input
+  setTimeout(()=>{ const el=document.getElementById('inp-id'); if(el)el.focus(); },50);
+}
+
+function selectRole(r){ state.loginRole=r; state.loginStep='login'; state.loginErr=''; render(); }
+
+function doLogin(){
+  const u = DB.users.find(u=>u.id===state.loginId.trim()&&u.pass===state.loginPass.trim());
+  if(u){
+    state.user=u; state.loginErr='';
+    const dest = u.role==='teacher'?'teacher-dash': u.role==='admin'?'admin-dash':'student-dash';
+    nav(dest);
+  } else {
+    state.loginErr="ID yoki parol noto'g'ri";
+    render();
+  }
+}
+
+// ============================================================
+// NAVBAR
+// ============================================================
+function renderNavbar(){
+  const u = state.user;
+  const roleBg={teacher:'#E8F0FE',student:'#E6F4EA',admin:'#FCE8E6'};
+  const roleClr={teacher:'#1A73E8',student:'#1E8E3E',admin:'#D93025'};
+  const roleLabel={teacher:"O'qituvchi",student:"O'quvchi",admin:'Administrator'};
+  return `
+  <header class="navbar">
+    <div class="logo" onclick="nav(u?.role==='teacher'?'teacher-dash':u?.role==='admin'?'admin-dash':'student-dash')">
+      <div class="logo-icon">🔬</div>
+      <div><div class="logo-text">STEAMLab</div><div class="logo-sub">.uz</div></div>
+    </div>
+    <div class="nav-search">
+      <span class="si">🔍</span>
+      <input placeholder="Qidirish..." oninput=""/>
+    </div>
+    <div class="nav-right">
+      <div class="nav-notif" style="position:relative">
+        <button class="btn-icon" onclick="toggleNotif()" style="font-size:18px;position:relative">
+          🔔<span class="notif-dot"></span>
+        </button>
+        ${state.showNotif?renderNotifPanel():''}
+      </div>
+      <div style="position:relative">
+        <button class="profile-btn" onclick="toggleProfile()">
+          <div class="avatar av-sm" style="background:${u?.color};color:#fff">${u?.av}</div>
+          <div style="text-align:left">
+            <div style="font-size:13px;font-weight:600;line-height:1.2">${u?.name}</div>
+            <div style="font-size:11px;padding:1px 7px;border-radius:10px;background:${roleBg[u?.role]};color:${roleClr[u?.role]};font-weight:600;display:inline-block;line-height:1.6">${roleLabel[u?.role]}</div>
+          </div>
+          <span style="font-size:12px;color:var(--text3)">▾</span>
+        </button>
+        ${state.showProfile?renderProfileDropdown():''}
+      </div>
+    </div>
+  </header>`;
+}
+
+function renderNotifPanel(){
+  return `<div class="dropdown notif-panel" style="right:0">
+    <div style="padding:12px 16px;font-weight:600;font-size:14px;border-bottom:1px solid var(--border2)">Bildirishnomalar</div>
+    ${DB.notifications.map(n=>`
+      <div class="notif-item">
+        <span style="font-size:18px;flex-shrink:0">${n.icon}</span>
+        <div><div style="font-size:13px;line-height:1.4">${n.text}</div><div style="font-size:11px;color:var(--text4);margin-top:2px">${n.time}</div></div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function renderProfileDropdown(){
+  const u=state.user;
+  return `<div class="dropdown" style="right:0;width:210px">
+    <div style="padding:14px 16px;background:var(--surface2);border-bottom:1px solid var(--border2)">
+      <div class="flex ai-c g10">
+        <div class="avatar av-md" style="background:${u?.color};color:#fff">${u?.av}</div>
+        <div><div style="font-weight:600;font-size:14px">${u?.name}</div><div style="font-size:12px;color:var(--text3)">ID: ${u?.id}</div></div>
+      </div>
+    </div>
+    ${[['👤','Profil',()=>nav('profile')],['⚙️','Sozlamalar',()=>{}],['❓','Yordam',()=>{}]].map(([i,l,a],idx)=>`
+      <button onclick="${['nav(\'profile\')',null,null][idx]||''}" class="w100" style="padding:10px 16px;display:flex;align-items:center;gap:10px;background:none;border:none;font-size:14px;color:var(--text2);cursor:pointer;text-align:left;transition:.1s" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='none'">${i} ${l}</button>
+    `).join('')}
+    <div style="border-top:1px solid var(--border2)">
+      <button onclick="doLogout()" class="w100" style="padding:10px 16px;display:flex;align-items:center;gap:10px;background:none;border:none;font-size:14px;color:#D93025;cursor:pointer;text-align:left;transition:.1s" onmouseover="this.style.background='#FCE8E6'" onmouseout="this.style.background='none'">🚪 Chiqish</button>
+    </div>
+  </div>`;
+}
+
+function doLogout(){ state.user=null; state.page='login'; state.loginStep='role'; state.loginId=''; state.loginPass=''; render(); }
+function toggleNotif(){ state.showNotif=!state.showNotif; state.showProfile=false; render(); }
+function toggleProfile(){ state.showProfile=!state.showProfile; state.showNotif=false; render(); }
+
+// ============================================================
+// SIDEBAR
+// ============================================================
+function renderSidebar(){
+  const u=state.user;
+  const teacherNav=[
+    {ico:'🏠',label:'Bosh sahifa',page:'teacher-dash'},
+    {ico:'🏫',label:'Sinflar',page:'teacher-classes'},
+    {ico:'📋',label:'Topshiriqlar',page:'teacher-assignments'},
+    {ico:'📊',label:'Baholar jadvali',page:'teacher-grades'},
+    {ico:'📅',label:'Dars jadvali',page:'teacher-schedule'},
+    {ico:'📁',label:'Materiallar',page:'teacher-materials'},
+    {ico:'🏆',label:'Musobaqalar',page:'competitions'},
+    {ico:'🤖',label:'AI Mentor',page:'ai-mentor'},
+  ];
+  const studentNav=[
+    {ico:'🏠',label:'Bosh sahifa',page:'student-dash'},
+    {ico:'📋',label:'Topshiriqlar',page:'student-assignments'},
+    {ico:'💻',label:'Code Studio',page:'code-studio'},
+    {ico:'🧩',label:'Scratch Studio',page:'scratch-studio'},
+    {ico:'⚡',label:'Arduino Sim.',page:'arduino-sim'},
+    {ico:'🔬',label:'Virtual Lab',page:'virtual-lab'},
+    {ico:'📦',label:'3D Studio',page:'3d-studio'},
+    {ico:'🏆',label:'Musobaqalar',page:'competitions'},
+    {ico:'⭐',label:'Reyting',page:'leaderboard'},
+    {ico:'🎓',label:'Portfolio',page:'portfolio'},
+    {ico:'🤖',label:'AI Mentor',page:'ai-mentor'},
+  ];
+  const adminNav=[
+    {ico:'🏠',label:'Dashboard',page:'admin-dash'},
+    {ico:'👥',label:"Foydalanuvchilar",page:'admin-users'},
+    {ico:'📊',label:'Statistika',page:'admin-stats'},
+  ];
+  const nav = u?.role==='teacher'?teacherNav: u?.role==='admin'?adminNav: studentNav;
+  const accentClr = u?.role==='teacher'?'#1A73E8': u?.role==='admin'?'#D93025':'#1E8E3E';
+
+  return `<aside class="sidebar">
+    <div style="padding:8px 14px 14px;border-bottom:1px solid #F1F3F4;margin-bottom:8px">
+      <div style="display:inline-flex;align-items:center;gap:6px;background:${accentClr}14;color:${accentClr};border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600">
+        ${u?.role==='teacher'?'👨‍🏫 O\'qituvchi paneli': u?.role==='admin'?'🛡️ Admin paneli':'🎒 '+u?.cls+' sinf'}
+      </div>
+    </div>
+    ${nav.map(item=>`
+      <button class="sitem${state.page===item.page?' active':''}" onclick="nav('${item.page}')">
+        <span class="ico">${item.ico}</span> ${item.label}
+      </button>`).join('')}
+    ${u?.role==='student'?`
+      <div style="margin:16px 12px 0;padding:14px;background:#E6F4EA;border-radius:12px">
+        <div style="font-size:12px;font-weight:600;color:#1E8E3E;margin-bottom:5px">🌟 Daraja ${DB.studentStats[u?.id]?.lvl||1}</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:8px">${DB.studentStats[u?.id]?.pts||0} ball</div>
+        <div class="progress"><div class="pf pf-green" style="width:${Math.min((DB.studentStats[u?.id]?.pts||0)%300/3,100)}%"></div></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:5px">Keyingi darajaga ${300-(DB.studentStats[u?.id]?.pts||0)%300} ball</div>
+      </div>`:''}
+  </aside>`;
+}
+
+// ============================================================
+// PAGE ROUTER
+// ============================================================
+function renderPage(){
+  const p = state.page;
+  if(p==='student-dash')   return renderStudentDash();
+  if(p==='teacher-dash')   return renderTeacherDash();
+  if(p==='admin-dash')     return renderAdminDash();
+  if(p==='student-assignments') return renderStudentAssignments();
+  if(p==='assignment-detail')   return renderAssignmentDetail();
+  if(p==='teacher-assignments') return renderTeacherAssignments();
+  if(p==='teacher-grades')      return renderTeacherGrades();
+  if(p==='teacher-classes')     return renderTeacherClasses();
+  if(p==='teacher-schedule')    return renderSchedule();
+  if(p==='teacher-materials')   return renderMaterials();
+  if(p==='code-studio')         return renderCodeStudio();
+  if(p==='scratch-studio')      return renderScratchStudio();
+  if(p==='arduino-sim')         return renderArduinoSim();
+  if(p==='virtual-lab')         return renderVirtualLab();
+  if(p==='3d-studio')           return render3DStudio();
+  if(p==='competitions')        return renderCompetitions();
+  if(p==='leaderboard')         return renderLeaderboard();
+  if(p==='portfolio')           return renderPortfolio();
+  if(p==='ai-mentor')           return renderAIMentor();
+  if(p==='profile')             return renderProfile();
+  if(p==='admin-users')         return renderAdminUsers();
+  if(p==='admin-stats')         return renderAdminStats();
+  return `<div class="page"><h2>Sahifa topilmadi</h2></div>`;
+}
+
+// ============================================================
+// STUDENT DASHBOARD
+// ============================================================
+function renderStudentDash(){
+  const u=state.user; const st=DB.studentStats[u?.id]||{};
+  const myA=DB.assignments.filter(a=>a.cls===u?.cls?.replace('-',''));
+  const typeClr={code:'#1A73E8',file:'#1E8E3E',simulator:'#F9AB00',scratch:'#7B2FBE'};
+  const typeIco={code:'💻',file:'📄',simulator:'⚡',scratch:'🧩'};
+  return `<div class="page slide-in">
+    <!-- Banner -->
+    <div style="background:linear-gradient(135deg,#1A73E8,#0D47A1);border-radius:20px;padding:22px 26px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;color:#fff">
+      <div>
+        <div style="font-size:13px;opacity:.85;margin-bottom:4px">Xush kelibsiz! 👋</div>
+        <h2 style="color:#fff;margin-bottom:6px">${u?.name}</h2>
+        <div style="opacity:.8;font-size:13px">🎒 ${u?.cls} sinf &nbsp;·&nbsp; 🌟 Daraja ${st.lvl||1} &nbsp;·&nbsp; ⭐ ${st.pts||0} ball</div>
+      </div>
+      <div class="flex g12" style="flex-wrap:wrap">
+        ${[['Bajarildi',st.done||0],["O'rtacha",st.avg+'%'||'—'],['Reyting','#'+(st.rank||'—')]].map(([l,v])=>`
+          <div style="background:rgba(255,255,255,.15);border-radius:14px;padding:10px 18px;text-align:center">
+            <div style="font-size:22px;font-weight:700">${v}</div>
+            <div style="font-size:12px;opacity:.8">${l}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <!-- Quick modules -->
+    <div class="flex g10 mb20" style="flex-wrap:wrap">
+      ${[['💻','Code Studio','code-studio','#1A73E8','#E8F0FE'],['🧩','Scratch','scratch-studio','#F9AB00','#FEF7E0'],['⚡','Arduino','arduino-sim','#1E8E3E','#E6F4EA'],['🔬','Virtual Lab','virtual-lab','#00897B','#E0F2F1'],['📦','3D Studio','3d-studio','#7B2FBE','#F3E8FD']].map(([ico,lbl,page,clr,bg])=>`
+        <button onclick="nav('${page}')" style="display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 16px;background:#fff;border:1.5px solid #E8EAED;border-radius:14px;cursor:pointer;min-width:82px;transition:.18s;flex:1;max-width:110px" onmouseover="this.style.borderColor='${clr}';this.style.background='${bg}'" onmouseout="this.style.borderColor='#E8EAED';this.style.background='#fff'">
+          <span style="font-size:22px">${ico}</span>
+          <span style="font-size:12px;font-weight:600;color:${clr};text-align:center">${lbl}</span>
+        </button>`).join('')}
+    </div>
+    <div class="g2" style="grid-template-columns:1.4fr 1fr">
+      <!-- Assignments -->
+      <div>
+        <div class="flex jb ai-c mb14">
+          <h3>📋 Topshiriqlar</h3>
+          <button onclick="nav('student-assignments')" class="btn btn-ghost btn-sm">Barchasi →</button>
+        </div>
+        ${myA.length===0?`<div class="card" style="text-align:center;padding:32px;color:var(--text3)"><div style="font-size:40px;margin-bottom:8px">🎉</div><h3 style="color:var(--green)">Barcha topshiriqlar bajarildi!</h3></div>`:''}
+        ${myA.map(a=>{
+          const sub=DB.submissions.find(s=>s.aid===a.id&&s.sid===u?.id);
+          const dL=Math.ceil((new Date(a.deadline)-new Date())/86400000);
+          return `<div onclick="state.assignmentDetail='${a.id}';nav('assignment-detail')" style="background:#fff;border:1.5px solid #E8EAED;border-left:5px solid ${typeClr[a.type]};border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:.15s" onmouseover="this.style.boxShadow='0 2px 10px rgba(0,0,0,.08)'" onmouseout="this.style.boxShadow='none'">
+            <div class="flex jb ai-c">
+              <div>
+                <div class="flex ai-c g8 mb4"><span>${typeIco[a.type]}</span><strong style="font-size:14px">${a.title}</strong></div>
+                <div style="font-size:12px;color:var(--text3)">${a.sub} · ${a.max} ball</div>
+              </div>
+              <div style="font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap;background:${dL<=2?'#FCE8E6':dL<=5?'#FEF7E0':'#E6F4EA'};color:${dL<=2?'#D93025':dL<=5?'#B45309':'#1E8E3E'}">
+                ${sub?.status==='graded'?'✅ '+sub.score+'/'+a.max:dL>0?dL+' kun':'Muddati o\'tdi'}
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <!-- Right -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <!-- Grades -->
+        <div class="card">
+          <h4 class="mb12">✅ So'ngi baholar</h4>
+          ${DB.submissions.filter(s=>s.sid===u?.id&&s.status==='graded').slice(0,3).map((s,i,arr)=>{
+            const a=DB.assignments.find(x=>x.id===s.aid);
+            return `<div class="flex jb ai-c" style="padding:7px 0;border-bottom:${i<arr.length-1?'1px solid #F1F3F4':'none'}">
+              <span style="font-size:13px">${a?.sub||a?.title}</span>
+              <span style="font-weight:700;font-size:14px;color:${s.score/a?.max>=.9?'#1E8E3E':s.score/a?.max>=.7?'#B45309':'#D93025'}">${s.score}/${a?.max}</span>
+            </div>`;
+          }).join('')||'<p class="c-muted fs13">Hali baho yo\'q</p>'}
+        </div>
+        <!-- Badges -->
+        <div class="card">
+          <div class="flex jb mb12"><h4>🏅 Badgelar</h4><button onclick="nav('portfolio')" style="font-size:12px;color:var(--blue);background:none;border:none;cursor:pointer">Barchasi</button></div>
+          <div class="flex" style="flex-wrap:wrap;gap:8px">
+            ${(st.badges||[]).map(bid=>{ const b=DB.badges.find(x=>x.id===bid); return b?`<div title="${b.desc}" style="width:44px;height:44px;border-radius:12px;font-size:20px;background:${b.color}15;border:1.5px solid ${b.color}30;display:flex;align-items:center;justify-content:center">${b.icon}</div>`:''}).join('')||'<p class="c-muted fs13">Hali badge yo\'q</p>'}
+          </div>
+        </div>
+        <!-- Leaderboard mini -->
+        <div class="card">
+          <div class="flex jb mb12"><h4>🏆 Reyting TOP</h4><button onclick="nav('leaderboard')" style="font-size:12px;color:var(--blue);background:none;border:none;cursor:pointer">To'liq</button></div>
+          ${DB.leaderboard.map(l=>`
+            <div class="lb-row${l.sid===u?.id?' me':''}">
+              <span style="width:22px;font-size:14px">${l.rank===1?'🥇':l.rank===2?'🥈':l.rank===3?'🥉':l.rank}</span>
+              <div class="avatar av-sm" style="background:${l.color};color:#fff">${l.av}</div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:${l.sid===u?.id?700:500}">${l.name}</div><div style="font-size:11px;color:var(--text3)">${l.cls}</div></div>
+              <span style="font-size:13px;font-weight:700;color:var(--blue)">${l.pts}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// STUDENT ASSIGNMENTS
+// ============================================================
+function renderStudentAssignments(){
+  const u=state.user;
+  const myA=DB.assignments.filter(a=>a.cls===u?.cls?.replace('-',''));
+  const typeClr={code:'#1A73E8',file:'#1E8E3E',simulator:'#F9AB00',scratch:'#7B2FBE'};
+  const typeIco={code:'💻',file:'📄',simulator:'⚡',scratch:'🧩'};
+  const tab=state.assignmentTab||'active';
+  const shown=tab==='active'?myA:myA;
+  return `<div class="page slide-in">
+    <h2 class="mb20">📋 Topshiriqlar</h2>
+    <div class="tabs">
+      <button class="tab${tab==='active'?' active':''}" onclick="state.assignmentTab='active';render()">Faol (${myA.length})</button>
+      <button class="tab${tab==='done'?' active':''}" onclick="state.assignmentTab='done';render()">Bajarilgan</button>
+    </div>
+    ${shown.map(a=>{
+      const sub=DB.submissions.find(s=>s.aid===a.id&&s.sid===u?.id);
+      const dL=Math.ceil((new Date(a.deadline)-new Date())/86400000);
+      return `<div onclick="state.assignmentDetail='${a.id}';nav('assignment-detail')" style="background:#fff;border:1.5px solid #E8EAED;border-left:5px solid ${typeClr[a.type]};border-radius:16px;padding:18px 20px;margin-bottom:12px;cursor:pointer;transition:.15s" onmouseover="this.style.boxShadow='var(--shadow)'" onmouseout="this.style.boxShadow='none'">
+        <div class="flex jb ai-c" style="flex-wrap:wrap;gap:10px">
+          <div>
+            <div class="flex ai-c g8 mb6"><span style="font-size:18px">${typeIco[a.type]}</span><h3>${a.title}</h3></div>
+            <p style="font-size:13px;color:var(--text3);margin-bottom:10px">${a.desc.slice(0,90)}...</p>
+            <div class="flex g10" style="flex-wrap:wrap">
+              <span class="badge bg-blue">${a.sub}</span>
+              <span style="font-size:12px;color:var(--text3)">⭐ ${a.max} ball</span>
+              <span style="font-size:12px;color:var(--text3)">📅 ${a.deadline}</span>
+              ${a.mats?.length?`<span style="font-size:12px;color:var(--text3)">📎 ${a.mats.length} material</span>`:''}
+            </div>
+          </div>
+          <div>
+            ${sub?.status==='graded'?`<span style="background:#E6F4EA;color:#1E8E3E;font-weight:700;font-size:15px;padding:6px 14px;border-radius:20px">✅ ${sub.score}/${a.max}</span>`:
+              sub?.status==='submitted'?`<span class="badge bg-orange">⏳ Tekshirilmoqda</span>`:
+              `<span style="font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;background:${dL<=2?'#FCE8E6':dL<=5?'#FEF7E0':'#E6F4EA'};color:${dL<=2?'#D93025':dL<=5?'#B45309':'#1E8E3E'}">${dL>0?dL+' kun qoldi':'Muddati o\'tdi'}</span>`}
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ============================================================
+// ASSIGNMENT DETAIL
+// ============================================================
+function renderAssignmentDetail(){
+  const u=state.user;
+  const a=DB.assignments.find(x=>x.id===state.assignmentDetail);
+  if(!a) return `<div class="page"><h2>Topilmadi</h2></div>`;
+  const sub=DB.submissions.find(s=>s.aid===a.id&&s.sid===u?.id);
+  const dL=Math.ceil((new Date(a.deadline)-new Date())/86400000);
+  const typeClr={code:'#1A73E8',file:'#1E8E3E',simulator:'#F9AB00',scratch:'#7B2FBE'};
+  const submitted=state.submittedAssignments[a.id];
+  const txt=state.submissionText[a.id]||sub?.text||'';
+  return `<div class="page slide-in">
+    <button onclick="nav('student-assignments')" class="btn btn-ghost btn-sm mb16">← Orqaga</button>
+    <!-- Header card -->
+    <div style="background:#fff;border:1.5px solid #E8EAED;border-left:6px solid ${typeClr[a.type]};border-radius:16px;padding:20px 22px;margin-bottom:16px">
+      <div class="flex jb ai-c" style="flex-wrap:wrap;gap:12px">
+        <div><h2 class="mb8">${a.title}</h2>
+          <div class="flex g10" style="flex-wrap:wrap">
+            <span class="badge bg-blue">${a.sub}</span>
+            <span style="font-size:13px;color:var(--text3)">⭐ ${a.max} ball</span>
+            <span style="font-size:13px;color:${dL<=2?'#D93025':'var(--text3)'}">⏰ ${a.deadline} (${dL>0?dL+' kun':'Muddati o\'tdi'})</span>
+          </div>
+        </div>
+        ${sub?.status==='graded'?`<div style="text-align:right"><div style="font-size:28px;font-weight:700;color:#1E8E3E">${sub.score}/${a.max}</div><div style="font-size:12px;color:#1E8E3E">✅ Baholandi</div></div>`:''}
+      </div>
+    </div>
+    <!-- Description -->
+    <div class="card mb16">
+      <h4 class="mb10">📖 Topshiriq tavsifi</h4>
+      <p style="line-height:1.7">${a.desc}</p>
+    </div>
+    <!-- Materials -->
+    ${a.mats?.length?`<div style="background:#E8F0FE;border:1px solid #C5D8FF;border-radius:16px;padding:18px;margin-bottom:16px">
+      <h4 class="mb12" style="color:#1A73E8">📎 O'quv materiallari</h4>
+      ${a.mats.map(m=>`<a href="#" style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border-radius:10px;border:1px solid #C5D8FF;color:#1A73E8;text-decoration:none;margin-bottom:8px;transition:.15s;font-size:14px;font-weight:500" onmouseover="this.style.background='#E8F0FE'" onmouseout="this.style.background='#fff'">
+        ${m.type==='video'?'🎥':m.type==='pdf'?'📄':'🔗'} ${m.name}
+        <span style="margin-left:auto;font-size:11px;color:var(--text3)">${m.type.toUpperCase()}</span>
+      </a>`).join('')}
+    </div>`:''}
+    <!-- Feedback -->
+    ${sub?.fb?`<div style="background:#E6F4EA;border:1px solid #A8D5B5;border-radius:14px;padding:14px 16px;margin-bottom:16px">
+      <h4 style="color:#1E8E3E;margin-bottom:6px">💬 O'qituvchi izohi</h4>
+      <p>${sub.fb}</p></div>`:''}
+    <!-- Submission -->
+    <div class="card">
+      <h4 class="mb14">✏️ Javob yozish</h4>
+      ${submitted||sub?.status==='graded'?`<div style="text-align:center;padding:24px">
+          <div style="font-size:44px;margin-bottom:10px">✅</div>
+          <h3 style="color:#1E8E3E">Topshiriq yuborildi!</h3>
+          <p class="c-muted mt8">O'qituvchi tekshirib baho qo'yadi</p>
+          ${txt?`<div style="margin-top:16px;background:#F8F9FA;border-radius:10px;padding:14px;text-align:left"><pre style="font-family:var(--fmono);font-size:13px;white-space:pre-wrap;margin:0">${txt}</pre></div>`:''}
+        </div>`:
+        a.type==='code'||a.type==='scratch'?`
+          <textarea class="code-area" style="margin-bottom:14px" placeholder="// Kodingizni shu yerga yozing..." oninput="state.submissionText['${a.id}']=this.value">${txt}</textarea>
+          <div class="flex jb ai-c">
+            <button class="btn btn-ghost btn-sm">💾 Qoralama saqla</button>
+            <button onclick="submitAssignment('${a.id}')" class="btn btn-primary" ${!txt?'disabled':''}>📤 Yuborish</button>
+          </div>`:
+        `<textarea class="input" placeholder="Javobingizni yozing..." style="margin-bottom:12px" oninput="state.submissionText['${a.id}']=this.value">${txt}</textarea>
+          <div style="border:2px dashed #DADCE0;border-radius:12px;padding:20px;text-align:center;margin-bottom:12px;cursor:pointer" onmouseover="this.style.borderColor='#1A73E8'" onmouseout="this.style.borderColor='#DADCE0'">
+            📤 Fayl yuklash uchun bosing yoki sudrang<br><span style="font-size:12px;color:var(--text4)">PDF, DOC, ZIP (maks 20MB)</span>
+          </div>
+          <div class="flex jb"><button class="btn btn-ghost btn-sm">💾 Saqlash</button><button onclick="submitAssignment('${a.id}')" class="btn btn-primary">📤 Yuborish</button></div>`
+      }
+    </div>
+  </div>`;
+}
+function submitAssignment(id){
+  const txt=state.submissionText[id];
+  if(!txt||!txt.trim()){alert('Iltimos, javob kiriting');return;}
+  state.submittedAssignments[id]=true; render();
+}
+
+// ============================================================
+// TEACHER DASHBOARD
+// ============================================================
+function renderTeacherDash(){
+  const u=state.user;
+  const myC=DB.classes.filter(c=>c.teacher===u?.id);
+  const myA=DB.assignments.filter(a=>a.tid===u?.id);
+  const pendSubs=DB.submissions.filter(s=>s.status==='submitted').length;
+  const statCards=[
+    {ico:'👥',label:"O'quvchilar",val:myC.reduce((s,c)=>s+c.students,0),clr:'#1A73E8',bg:'#E8F0FE'},
+    {ico:'📋',label:'Topshiriqlar',val:myA.length,clr:'#1E8E3E',bg:'#E6F4EA'},
+    {ico:'⏳',label:'Tekshirilmagan',val:pendSubs,clr:'#F9AB00',bg:'#FEF7E0'},
+    {ico:'🏫',label:'Sinflar',val:myC.length,clr:'#7B2FBE',bg:'#F3E8FD'},
+  ];
+  return `<div class="page slide-in">
+    <div class="flex jb ai-c mb20" style="flex-wrap:wrap;gap:10px">
+      <div><h2>👋 Salom, ${u?.name}!</h2><p class="c-muted mt4">${u?.subject} o'qituvchisi</p></div>
+      <div class="flex g10">
+        <button onclick="nav('teacher-assignments')" class="btn btn-ghost btn-sm">📋 Topshiriqlar</button>
+        <button onclick="openNewAssignmentModal()" class="btn btn-primary btn-sm">➕ Yangi topshiriq</button>
+      </div>
+    </div>
+    <!-- Stats -->
+    <div class="g4 mb20">
+      ${statCards.map(s=>`<div class="stat-card"><div class="stat-icon" style="background:${s.bg};font-size:22px">${s.ico}</div><div><div style="font-size:26px;font-weight:700;color:${s.clr}">${s.val}</div><div style="font-size:12px;color:var(--text3)">${s.label}</div></div></div>`).join('')}
+    </div>
+    <div class="g2" style="grid-template-columns:1.3fr 1fr">
+      <!-- Classes -->
+      <div>
+        <div class="flex jb ai-c mb14"><h3>🏫 Sinflarim</h3><button onclick="nav('teacher-classes')" class="btn btn-ghost btn-sm">Barchasi →</button></div>
+        ${myC.map((c,i)=>{
+          const colors=['#1A73E8','#1E8E3E','#7B2FBE','#D93025'];
+          const clr=colors[i%colors.length];
+          return `<div onclick="nav('teacher-classes')" style="background:#fff;border:1.5px solid #E8EAED;border-left:5px solid ${clr};border-radius:14px;padding:14px 18px;margin-bottom:10px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:14px" onmouseover="this.style.boxShadow='var(--shadow)'" onmouseout="this.style.boxShadow='none'">
+            <div style="width:42px;height:42px;border-radius:12px;background:${clr}15;color:${clr};display:flex;align-items:center;justify-content:center;font-family:var(--fdisp);font-weight:700;font-size:14px">${c.id}</div>
+            <div style="flex:1"><div style="font-weight:600;font-size:15px">${c.name}</div><div style="font-size:12px;color:var(--text3)">${c.students} o'quvchi</div></div>
+            <div style="font-size:12px;color:var(--text3)">${DB.assignments.filter(a=>a.cls===c.id&&a.tid===u?.id).length} topshiriq</div>
+          </div>`;
+        }).join('')}
+        <!-- Recent assignments -->
+        <div class="mt20">
+          <div class="flex jb ai-c mb12"><h3>📋 So'ngi topshiriqlar</h3><button onclick="nav('teacher-assignments')" class="btn btn-ghost btn-sm">Barchasi →</button></div>
+          ${myA.slice(0,3).map(a=>{
+            const subs=DB.submissions.filter(s=>s.aid===a.id);
+            const graded=subs.filter(s=>s.status==='graded').length;
+            return `<div onclick="state.gradeView='${a.id}';nav('teacher-assignments')" style="background:#fff;border:1px solid #E8EAED;border-radius:12px;padding:12px 16px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:.15s" onmouseover="this.style.background='#F8F9FA'" onmouseout="this.style.background='#fff'">
+              <div style="flex:1"><div style="font-weight:600;font-size:14px">${a.title}</div><div style="font-size:12px;color:var(--text3)">${a.cls} · ${a.max} ball</div></div>
+              <div style="font-size:12px;color:var(--text3)">${graded}/${subs.length} baholandi</div>
+              <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:${new Date(a.deadline)>new Date()?'#E6F4EA':'#FCE8E6'};color:${new Date(a.deadline)>new Date()?'#1E8E3E':'#D93025'}">${a.deadline}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+      <!-- Right -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <!-- Schedule -->
+        <div class="card">
+          <div class="flex jb mb12"><h4>📅 Bugungi darslar</h4><button onclick="nav('teacher-schedule')" style="font-size:12px;color:var(--blue);background:none;border:none;cursor:pointer">Ko'proq</button></div>
+          ${DB.schedule.filter(s=>s.tid===u?.id).slice(0,3).map((s,i,arr)=>`
+            <div class="flex ai-c g10" style="padding:8px 0;border-bottom:${i<arr.length-1?'1px solid #F1F3F4':'none'}">
+              <div style="background:#E8F0FE;border-radius:8px;padding:4px 8px;text-align:center;min-width:54px"><div style="font-size:13px;font-weight:700;color:#1A73E8">${s.time}</div></div>
+              <div><div style="font-size:13px;font-weight:600">${s.sub}</div><div style="font-size:11px;color:var(--text3)">${s.cls} · ${s.room}</div></div>
+            </div>`).join('')}
+        </div>
+        <!-- Quick actions -->
+        <div class="card">
+          <h4 class="mb12">⚡ Tezkor amallar</h4>
+          ${[['➕','Yangi topshiriq','openNewAssignmentModal()'],['📊','Baholar jadvali',"nav('teacher-grades')"],['📁','Material yuklash',"nav('teacher-materials')"],['👥','Davomat',"nav('teacher-classes')"]].map(([ico,lbl,act])=>`
+            <button onclick="${act}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:#F8F9FA;border-radius:10px;border:none;width:100%;font-size:14px;font-weight:500;color:var(--text2);cursor:pointer;margin-bottom:6px;transition:.15s;text-align:left" onmouseover="this.style.background='var(--blue-l)';this.style.color='var(--blue)'" onmouseout="this.style.background='#F8F9FA';this.style.color='var(--text2)'">${ico} ${lbl}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+    ${renderNewAssignmentModal()}
+  </div>`;
+}
+
+// ============================================================
+// TEACHER ASSIGNMENTS PAGE
+// ============================================================
+function renderTeacherAssignments(){
+  const u=state.user;
+  const mine=DB.assignments.filter(a=>a.tid===u?.id);
+  const typeClr={code:'#1A73E8',file:'#1E8E3E',simulator:'#F9AB00',scratch:'#7B2FBE'};
+  // If gradeView is set, show grading view
+  if(state.gradeView){
+    const a=DB.assignments.find(x=>x.id===state.gradeView);
+    const subs=DB.submissions.filter(s=>s.aid===state.gradeView);
+    return `<div class="page slide-in">
+      <button onclick="state.gradeView=null;render()" class="btn btn-ghost btn-sm mb16">← Orqaga</button>
+      <div class="card mb16"><h2 class="mb8">${a?.title}</h2>
+        <div class="flex g10"><span class="badge bg-blue">${a?.cls}</span><span class="badge bg-green">${a?.sub}</span><span style="font-size:13px;color:var(--text3)">Maks: ${a?.max} ball · ${a?.deadline}</span></div>
+      </div>
+      <h3 class="mb14">📩 Yuborilgan javoblar (${subs.length})</h3>
+      ${subs.length===0?`<div class="card" style="text-align:center;padding:40px;color:var(--text3)">Hali javob yuborilmagan</div>`:''}
+      ${subs.map(s=>{
+        const scoreKey=s.id;
+        const sc=state.gradeScores[scoreKey]??s.score??'';
+        const fb=state.gradeFeedbacks[scoreKey]??s.fb??'';
+        const stuName=DB.users.find(u=>u.id===s.sid)?.name||s.sid;
+        return `<div style="background:#fff;border:1.5px solid #E8EAED;border-radius:16px;padding:18px;margin-bottom:14px">
+          <div class="flex jb ai-c mb12" style="flex-wrap:wrap;gap:10px">
+            <div class="flex ai-c g10">
+              <div class="avatar av-sm" style="background:#7B2FBE;color:#fff">${s.sid.slice(0,2)}</div>
+              <div><div style="font-weight:600;font-size:14px">${stuName}</div><div style="font-size:12px;color:var(--text3)">${s.date?'Yuborildi: '+s.date:'Hali yuborilmagan'}</div></div>
+            </div>
+            ${s.status==='graded'?`<span style="background:#E6F4EA;color:#1E8E3E;font-weight:700;padding:5px 14px;border-radius:20px">✅ ${s.score}/${a?.max}</span>`:`<span class="badge bg-orange">⏳ Kutilmoqda</span>`}
+          </div>
+          ${s.text?`<div style="background:#1e1e2e;border-radius:10px;padding:14px;margin-bottom:14px"><pre style="font-family:var(--fmono);font-size:13px;color:#cdd6f4;white-space:pre-wrap;margin:0">${s.text}</pre></div>`:''}
+          <div class="flex g10 ai-c" style="flex-wrap:wrap">
+            <div style="flex:1;min-width:200px">
+              <label class="label">Izoh</label>
+              <input class="input" value="${fb}" placeholder="Izoh, tavsiya..." oninput="state.gradeFeedbacks['${scoreKey}']=this.value"/>
+            </div>
+            <div style="width:100px">
+              <label class="label">Ball (/${a?.max})</label>
+              <input class="input" type="number" min="0" max="${a?.max}" value="${sc}" oninput="state.gradeScores['${scoreKey}']=Number(this.value)"/>
+            </div>
+            <div style="padding-top:20px">
+              <button onclick="alert('✅ Baho saqlandi: '+${JSON.stringify(stuName)}+' → '+(state.gradeScores['${scoreKey}']||0)+'/${a?.max}')" class="btn btn-success btn-sm">⭐ Baholash</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+  return `<div class="page slide-in">
+    <div class="flex jb ai-c mb20" style="flex-wrap:wrap;gap:12px">
+      <h2>📋 Topshiriqlar</h2>
+      <button onclick="openNewAssignmentModal()" class="btn btn-primary">➕ Yangi topshiriq</button>
+    </div>
+    ${mine.map(a=>{
+      const subs=DB.submissions.filter(s=>s.aid===a.id);
+      const graded=subs.filter(s=>s.status==='graded').length;
+      return `<div style="background:#fff;border:1.5px solid #E8EAED;border-left:5px solid ${typeClr[a.type]};border-radius:16px;padding:16px 20px;margin-bottom:12px;display:flex;align-items:center;flex-wrap:wrap;gap:14px">
+        <div style="flex:1">
+          <h3 class="mb6">${a.title}</h3>
+          <div class="flex g8" style="flex-wrap:wrap">
+            <span class="badge bg-blue">${a.cls}</span>
+            <span class="badge bg-green">${a.sub}</span>
+            <span style="font-size:12px;color:var(--text3)">⭐ ${a.max} ball · 📅 ${a.deadline}</span>
+          </div>
+        </div>
+        <div class="flex ai-c g12">
+          <div style="text-align:center"><div style="font-size:18px;font-weight:700;color:#1A73E8">${graded}/${subs.length}</div><div style="font-size:11px;color:var(--text3)">baholandi</div></div>
+          <button onclick="state.gradeView='${a.id}';render()" class="btn btn-outline btn-sm">✏️ Ko'rish</button>
+        </div>
+      </div>`;
+    }).join('')}
+    ${renderNewAssignmentModal()}
+  </div>`;
+}
+
+// ============================================================
+// NEW ASSIGNMENT MODAL
+// ============================================================
+function openNewAssignmentModal(){ state.modalOpen='newAssignment'; render(); }
+function closeModal(){ state.modalOpen=null; render(); }
+function renderNewAssignmentModal(){
+  if(state.modalOpen!=='newAssignment') return '';
+  const u=state.user;
+  const myC=DB.classes.filter(c=>c.teacher===u?.id);
+  const f=state.newAssignment;
+  return `<div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal pop-in">
+      <div class="mh"><h3>➕ Yangi topshiriq yaratish</h3><button onclick="closeModal()" class="btn-icon" style="font-size:18px">✕</button></div>
+      <div class="mb">
+        <div class="g2 mb16">
+          <div class="fg" style="margin:0">
+            <label class="label">Topshiriq nomi *</label>
+            <input class="input" placeholder="Python — Tsikllar" value="${f.title}" oninput="state.newAssignment.title=this.value"/>
+          </div>
+          <div class="fg" style="margin:0">
+            <label class="label">Sinf *</label>
+            <select class="input" oninput="state.newAssignment.cls=this.value">
+              <option value="">Tanlang</option>
+              ${myC.map(c=>`<option value="${c.id}" ${f.cls===c.id?'selected':''}>${c.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="g2 mb16">
+          <div class="fg" style="margin:0">
+            <label class="label">Fan / Mavzu</label>
+            <input class="input" placeholder="Python, Arduino..." value="${f.sub}" oninput="state.newAssignment.sub=this.value"/>
+          </div>
+          <div class="fg" style="margin:0">
+            <label class="label">Tur</label>
+            <select class="input" oninput="state.newAssignment.type=this.value">
+              <option value="code">💻 Kod yozish</option>
+              <option value="file">📄 Fayl yuklash</option>
+              <option value="simulator">⚡ Simulyator</option>
+              <option value="scratch">🧩 Scratch</option>
+            </select>
+          </div>
+        </div>
+        <div class="g2 mb16">
+          <div class="fg" style="margin:0">
+            <label class="label">Muddat *</label>
+            <input class="input" type="date" value="${f.deadline}" oninput="state.newAssignment.deadline=this.value"/>
+          </div>
+          <div class="fg" style="margin:0">
+            <label class="label">Maksimal ball</label>
+            <input class="input" type="number" min="1" max="200" value="${f.max}" oninput="state.newAssignment.max=Number(this.value)"/>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="label">Tavsif *</label>
+          <textarea class="input" placeholder="Topshiriq haqida batafsil..." style="min-height:90px" oninput="state.newAssignment.desc=this.value">${f.desc}</textarea>
+        </div>
+        <div style="border:2px dashed #DADCE0;border-radius:12px;padding:18px;text-align:center;cursor:pointer" onmouseover="this.style.borderColor='#1A73E8'" onmouseout="this.style.borderColor='#DADCE0'">
+          📎 Material yuklash (video, PDF, taqdimot)
+        </div>
+      </div>
+      <div class="mf">
+        <button onclick="closeModal()" class="btn btn-ghost">Bekor qilish</button>
+        <button onclick="saveNewAssignment()" class="btn btn-primary">📤 Saqlash va yuborish</button>
+      </div>
+    </div>
+  </div>`;
+}
+function saveNewAssignment(){
+  const f=state.newAssignment;
+  if(!f.title||!f.cls||!f.deadline){alert("Iltimos, barcha majburiy maydonlarni to'ldiring");return;}
+  alert(`✅ Topshiriq "${f.title}" muvaffaqiyatli yaratildi va ${f.cls} sinfiga yuborildi!`);
+  state.newAssignment={title:'',cls:'',sub:'',type:'code',deadline:'',max:100,desc:''};
+  closeModal();
+}
+
+// ============================================================
+// TEACHER GRADES
+// ============================================================
+function renderTeacherGrades(){
+  const u=state.user;
+  const myC=DB.classes.filter(c=>c.teacher===u?.id);
+  const sc=state.selectedClass;
+  const classA=DB.assignments.filter(a=>a.cls===sc&&a.tid===u?.id);
+  const studs=[
+    {id:'S001',name:'Jasur Toshmatov',cls:'9A',av:'JT',color:'#7B2FBE'},
+    {id:'S002',name:'Dilnoza Rahimova',cls:'9A',av:'DR',color:'#D93025'},
+    {id:'S003',name:'Bobur Mirzayev',cls:'10B',av:'BM',color:'#00897B'},
+    {id:'S004',name:'Feruza Sultonova',cls:'10B',av:'FS',color:'#F9AB00'},
+  ].filter(s=>s.cls===sc.replace('-',''));
+  const getS=(sid,aid)=>{ const s=DB.submissions.find(x=>x.sid===sid&&x.aid===aid); return s?.score??null; };
+  const getAvg=sid=>{ const scores=classA.map(a=>getS(sid,a.id)).filter(x=>x!==null); return scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):null; };
+  const sBg=(s,m)=>s===null?'#F1F3F4':s/m>=.9?'#E6F4EA':s/m>=.7?'#FEF7E0':'#FCE8E6';
+  const sClr=(s,m)=>s===null?'#80868B':s/m>=.9?'#1E8E3E':s/m>=.7?'#B45309':'#D93025';
+  return `<div class="page slide-in">
+    <div class="flex jb ai-c mb16" style="flex-wrap:wrap;gap:12px">
+      <h2>📊 Baholar jadvali</h2>
+      <div class="flex g8" style="flex-wrap:wrap">
+        ${myC.map(c=>`<button onclick="state.selectedClass='${c.id}';render()" style="padding:6px 16px;border-radius:50px;border:1.5px solid;border-color:${sc===c.id?'var(--blue)':'var(--border)'};background:${sc===c.id?'var(--blue-l)':'transparent'};color:${sc===c.id?'var(--blue)':'var(--text3)'};font-size:13px;font-weight:600;cursor:pointer">${c.name}</button>`).join('')}
+      </div>
+    </div>
+    <!-- Stats -->
+    <div class="g4 mb20">
+      ${[{ico:'👥',lbl:"O'quvchilar",val:studs.length,clr:'#1A73E8',bg:'#E8F0FE'},{ico:'📋',lbl:'Topshiriqlar',val:classA.length,clr:'#1E8E3E',bg:'#E6F4EA'},{ico:'📈',lbl:"O'rtacha",val:(()=>{const avgs=studs.map(s=>getAvg(s.id)).filter(x=>x!==null);return avgs.length?Math.round(avgs.reduce((a,b)=>a+b,0)/avgs.length)+'%':'—';})(),clr:'#7B2FBE',bg:'#F3E8FD'},{ico:'⏳',lbl:'Baholanmagan',val:DB.submissions.filter(s=>s.status==='submitted').length,clr:'#F9AB00',bg:'#FEF7E0'}].map(s=>`<div class="stat-card"><div class="stat-icon" style="background:${s.bg}">${s.ico}</div><div><div style="font-size:22px;font-weight:700;color:${s.clr}">${s.val}</div><div style="font-size:12px;color:var(--text3)">${s.lbl}</div></div></div>`).join('')}
+    </div>
+    <!-- Table -->
+    <div style="background:#fff;border:1px solid var(--border2);border-radius:var(--r2);overflow-x:auto">
+      <table>
+        <thead><tr>
+          <th style="min-width:180px;position:sticky;left:0;background:var(--surface2)">O'quvchi</th>
+          ${classA.map(a=>`<th style="text-align:center;min-width:100px"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px;margin:0 auto" title="${a.title}">${a.title.slice(0,14)}${a.title.length>14?'...':''}</div><div style="font-size:11px;color:var(--text4);font-weight:400">/${a.max}</div></th>`).join('')}
+          <th style="text-align:center;color:var(--blue)">O'rtacha</th>
+        </tr></thead>
+        <tbody>
+          ${studs.map((st,i)=>{
+            const avg=getAvg(st.id);
+            return `<tr style="background:${i%2===0?'#fff':'#FAFAFA'}">
+              <td style="position:sticky;left:0;background:${i%2===0?'#fff':'#FAFAFA'}">
+                <div class="flex ai-c g10">
+                  <div class="avatar av-sm" style="background:${st.color};color:#fff">${st.av}</div>
+                  <div><div style="font-size:13px;font-weight:600">${st.name}</div><div style="font-size:11px;color:var(--text3)">${st.id}</div></div>
+                </div>
+              </td>
+              ${classA.map(a=>{
+                const s=getS(st.id,a.id);
+                return `<td style="text-align:center"><div style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:28px;border-radius:8px;background:${sBg(s,a.max)};color:${sClr(s,a.max)};font-size:13px;font-weight:700">${s!==null?s:'–'}</div></td>`;
+              }).join('')}
+              <td style="text-align:center">${avg!==null?`<div style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:28px;border-radius:8px;background:${avg>=90?'#E6F4EA':avg>=70?'#FEF7E0':'#FCE8E6'};color:${avg>=90?'#1E8E3E':avg>=70?'#B45309':'#D93025'};font-size:14px;font-weight:800">${avg}%</div>`:'<span style="color:var(--text4)">—</span>'}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="flex g14 mt14" style="flex-wrap:wrap">
+      ${[['#E6F4EA','#1E8E3E','90%+ Ajoyib'],['#FEF7E0','#B45309','70-89% Yaxshi'],['#FCE8E6','#D93025','0-69% Qoniqarli'],['#F1F3F4','#80868B','Topshirilmagan']].map(([bg,clr,lbl])=>`<div class="flex ai-c g6" style="font-size:12px;color:var(--text3)"><div style="width:16px;height:16px;border-radius:4px;background:${bg};border:1px solid ${clr}40"></div>${lbl}</div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// TEACHER CLASSES
+// ============================================================
+function renderTeacherClasses(){
+  const u=state.user;
+  const myC=DB.classes.filter(c=>c.teacher===u?.id);
+  const studs=[
+    {id:'S001',name:'Jasur Toshmatov',cls:'9A',av:'JT',color:'#7B2FBE',pts:1240,avg:92},
+    {id:'S002',name:'Dilnoza Rahimova',cls:'9A',av:'DR',color:'#D93025',pts:780,avg:76},
+    {id:'S003',name:'Bobur Mirzayev',cls:'10B',av:'BM',color:'#00897B',pts:1050,avg:88},
+    {id:'S004',name:'Feruza Sultonova',cls:'10B',av:'FS',color:'#F9AB00',pts:920,avg:84},
+  ];
+  return `<div class="page slide-in">
+    <h2 class="mb20">🏫 Sinflar</h2>
+    <div class="g2">
+      ${myC.map((c,i)=>{
+        const colors=['#1A73E8','#1E8E3E','#7B2FBE','#D93025'];
+        const clr=colors[i%colors.length];
+        const classStuds=studs.filter(s=>s.cls===c.id);
+        return `<div class="card">
+          <div class="flex ai-c g12 mb16">
+            <div style="width:48px;height:48px;border-radius:14px;background:${clr}15;color:${clr};display:flex;align-items:center;justify-content:center;font-family:var(--fdisp);font-weight:700;font-size:16px">${c.id}</div>
+            <div style="flex:1"><h3>${c.name}</h3><div style="font-size:12px;color:var(--text3)">${c.students} o'quvchi</div></div>
+            <span class="badge bg-blue">${DB.assignments.filter(a=>a.cls===c.id&&a.tid===u?.id).length} topshiriq</span>
+          </div>
+          ${classStuds.map(s=>`<div class="flex ai-c g10" style="padding:8px 0;border-bottom:1px solid #F1F3F4">
+            <div class="avatar av-sm" style="background:${s.color};color:#fff">${s.av}</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">${s.name}</div></div>
+            <div style="text-align:right"><div style="font-size:13px;font-weight:600;color:var(--blue)">${s.avg}%</div><div style="font-size:11px;color:var(--text3)">${s.pts} ball</div></div>
+          </div>`).join('')}
+          <button onclick="state.selectedClass='${c.id}';nav('teacher-grades')" class="btn btn-outline btn-sm w100 mt12" style="justify-content:center">📊 Baholarni ko'rish</button>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// SCHEDULE
+// ============================================================
+function renderSchedule(){
+  const u=state.user;
+  const days=["Dushanba","Seshanba","Chorshanba","Payshanba","Juma"];
+  const sc=DB.schedule.filter(s=>s.tid===u?.id);
+  return `<div class="page slide-in">
+    <h2 class="mb20">📅 Dars jadvali</h2>
+    <div class="g3">
+      ${days.map(day=>{
+        const dayLessons=sc.filter(s=>s.day===day);
+        return `<div class="card">
+          <h4 style="color:var(--blue);margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--blue-l)">${day}</h4>
+          ${dayLessons.length===0?`<p class="c-muted fs13">Bo'sh kun</p>`:
+            dayLessons.map(l=>`<div style="background:var(--blue-l);border-radius:10px;padding:10px 12px;margin-bottom:8px">
+              <div style="font-weight:600;font-size:14px;color:var(--blue)">${l.time}</div>
+              <div style="font-size:13px;color:var(--text2)">${l.sub}</div>
+              <div style="font-size:12px;color:var(--text3)">${l.cls} · ${l.room}</div>
+            </div>`).join('')}
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// MATERIALS
+// ============================================================
+function renderMaterials(){
+  return `<div class="page slide-in">
+    <div class="flex jb ai-c mb20">
+      <h2>📁 Materiallar</h2>
+      <button onclick="alert('Material yuklash oynasi')" class="btn btn-primary">📤 Material yuklash</button>
+    </div>
+    <div class="g3">
+      ${[{ico:'🎥',name:"Python darslari to'plami",type:'Video playlist',cls:'9A',size:'450 MB',date:'2025-06-01'},
+         {ico:'📄',name:'Arduino asoslari.pdf',type:'PDF hujjat',cls:'9B',size:'12 MB',date:'2025-05-28'},
+         {ico:'📊',name:'STEAM taqdimot.pptx',type:'Taqdimot',cls:'9A',size:'8 MB',date:'2025-05-25'},
+         {ico:'🎥',name:'Scratch animatsiya',type:'Video',cls:'9A',size:'230 MB',date:'2025-05-20'},
+         {ico:'📄',name:'HTML/CSS qo\'llanma',type:'PDF',cls:'10A',size:'5 MB',date:'2025-05-15'},
+         {ico:'🔗',name:'Tinkercad simulyator',type:'Veb havola',cls:'9B',size:'—',date:'2025-05-10'},
+      ].map(m=>`<div class="card" style="cursor:pointer;transition:.2s" onmouseover="this.style.boxShadow='var(--shadow)'" onmouseout="this.style.boxShadow='none'">
+        <div style="font-size:36px;text-align:center;padding:16px 0;background:var(--surface2);border-radius:var(--r);margin-bottom:12px">${m.ico}</div>
+        <h4 class="mb4">${m.name}</h4>
+        <div class="flex g8" style="flex-wrap:wrap;margin-bottom:10px">
+          <span class="badge bg-blue">${m.type}</span>
+          <span class="badge bg-green">${m.cls}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text3)">${m.size} · ${m.date}</div>
+        <div class="flex g8 mt12">
+          <button class="btn btn-outline btn-sm" style="flex:1;justify-content:center">👁️ Ko'rish</button>
+          <button class="btn btn-ghost btn-sm">🗑️</button>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// CODE STUDIO
+// ============================================================
+function renderCodeStudio(){
+  const tabs=[{k:'python',lbl:'Python',ico:'🐍'},{k:'javascript',lbl:'JavaScript',ico:'⚡'},{k:'cpp',lbl:'C++',ico:'⚙️'},{k:'arduino',lbl:'Arduino',ico:'🔌'}];
+  const out=state.codeOutput;
+  return `<div style="height:calc(100vh - 64px);display:flex;flex-direction:column;overflow:hidden">
+    <!-- Toolbar -->
+    <div style="background:#1e1e2e;border-bottom:1px solid #313244;display:flex;align-items:center;gap:10px;padding:10px 16px;flex-shrink:0">
+      ${tabs.map(t=>`<button onclick="switchCodeLang('${t.k}')" style="display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;border:1px solid;border-color:${state.codeTab===t.k?'#89b4fa':'#45475a'};background:${state.codeTab===t.k?'#313244':'transparent'};color:${state.codeTab===t.k?'#89b4fa':'#cdd6f4'};cursor:pointer;font-size:13px;font-weight:600">${t.ico} ${t.lbl}</button>`).join('')}
+      <button onclick="runCode()" style="display:flex;align-items:center;gap:6px;background:${state.codeRunning?'#1d4a2a':'#1E8E3E'};border:none;border-radius:8px;padding:7px 18px;color:#fff;font-weight:600;font-size:13px;cursor:pointer;margin-left:8px">
+        ${state.codeRunning?'⟳ Ishlamoqda...':'▶ Ishga tushirish'}
+      </button>
+      <button onclick="state.code[state.codeTab]=getDefaultCode(state.codeTab);state.codeOutput='';render()" class="btn-icon" style="color:#89b4fa" title="Reset">↺</button>
+      <span style="margin-left:auto;font-size:12px;color:#6c7086;font-family:var(--fmono)">${(state.code[state.codeTab]||'').split('\n').length} qator</span>
+    </div>
+    <!-- Editor + Output -->
+    <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;overflow:hidden">
+      <div style="display:flex;flex-direction:column;border-right:1px solid #313244">
+        <div style="padding:6px 16px;background:#181825;border-bottom:1px solid #313244;font-size:12px;color:#6c7086;font-family:var(--fmono)">
+          ${tabs.find(t=>t.k===state.codeTab)?.ico} main.${state.codeTab==='javascript'?'js':state.codeTab==='cpp'?'cpp':state.codeTab==='arduino'?'ino':'py'}
+        </div>
+        <textarea id="code-editor" onchange="state.code[state.codeTab]=this.value" oninput="state.code[state.codeTab]=this.value"
+          style="flex:1;background:#1e1e2e;color:#cdd6f4;border:none;outline:none;font-family:var(--fmono);font-size:14px;line-height:1.7;padding:16px;resize:none;tab-size:4;overflow-y:auto"
+          spellcheck="false">${state.code[state.codeTab]||getDefaultCode(state.codeTab)}</textarea>
+      </div>
+      <div style="display:flex;flex-direction:column;background:#181825">
+        <div style="padding:6px 16px;background:#181825;border-bottom:1px solid #313244;display:flex;align-items:center;gap:8px;font-size:12px;color:#6c7086">
+          <span style="width:8px;height:8px;border-radius:50%;background:${state.codeRunning?'#a6e3a1':'#6c7086'};display:inline-block"></span>
+          Natija (Output)
+        </div>
+        <pre id="code-output" style="flex:1;padding:16px;font-family:var(--fmono);font-size:13px;color:${out?'#a6e3a1':'#6c7086'};line-height:1.7;overflow-y:auto;white-space:pre-wrap;margin:0">${out||'// ▶ tugmasini bosib kodni ishga tushiring'}</pre>
+      </div>
+    </div>
+    <!-- AI Mentor bar -->
+    <div style="background:#181825;border-top:1px solid #313244;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-shrink:0">
+      <span style="font-size:16px">🤖</span>
+      <span style="font-size:13px;color:#89b4fa;font-weight:600">AI Mentor</span>
+      <input placeholder="Savol bering: 'Ushbu kodda xato bormi?', 'for tsikli nima?'..." id="ai-code-input"
+        style="flex:1;background:#313244;border:1px solid #45475a;border-radius:8px;padding:8px 14px;color:#cdd6f4;font-size:13px;outline:none;font-family:var(--font)"
+        onkeydown="if(event.key==='Enter'&&this.value.trim()){showCodeAI(this.value);this.value=''}"
+        onfocus="this.style.borderColor='#89b4fa'" onblur="this.style.borderColor='#45475a'"/>
+    </div>
+  </div>`;
+}
+function getDefaultCode(lang){
+  const defs={
+    python:"# Python dastur\nname = input('Ismingiz: ')\nprint(f'Salom, {name}!')\n\nfor i in range(1, 6):\n    print(f'{i} * {i} = {i*i}')",
+    javascript:"// JavaScript\nconst name = 'Jasur';\nconsole.log(`Salom, ${name}!`);\n\nconst scores = [95, 87, 92];\nconst avg = scores.reduce((a,b)=>a+b,0)/scores.length;\nconsole.log('O\\'rtacha:', avg.toFixed(1));",
+    cpp:"#include <iostream>\nusing namespace std;\nint main() {\n    string name = \"Jasur\";\n    cout << \"Salom, \" << name << \"!\" << endl;\n    for(int i=1;i<=5;i++)\n        cout << i << \"*\" << i << \"=\" << i*i << endl;\n    return 0;\n}",
+    arduino:"void setup() {\n  Serial.begin(9600);\n  pinMode(13, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(13, HIGH);\n  Serial.println(\"LED: ON\");\n  delay(1000);\n  digitalWrite(13, LOW);\n  Serial.println(\"LED: OFF\");\n  delay(1000);\n}"
+  };
+  return defs[lang]||'';
+}
+function switchCodeLang(lang){ state.codeTab=lang; state.codeOutput=''; state.codeRunning=false; if(!state.code[lang])state.code[lang]=getDefaultCode(lang); render(); }
+function runCode(){
+  if(state.codeRunning) return;
+  state.codeRunning=true; state.codeOutput=''; render();
+  const outputs={
+    python:"Ismingiz: Jasur\nSalom, Jasur!\n1 * 1 = 1\n2 * 2 = 4\n3 * 3 = 9\n4 * 4 = 16\n5 * 5 = 25\n\n>>> Muvaffaqiyatli bajarildi ✅",
+    javascript:"Salom, Jasur!\nO'rtacha: 91.3\n\n>>> Muvaffaqiyatli bajarildi ✅",
+    cpp:"Salom, Jasur!\n1*1=1\n2*2=4\n3*3=9\n4*4=16\n5*5=25\n\n>>> Muvaffaqiyatli bajarildi ✅",
+    arduino:"Kompilatsiya...\nArduino Uno ga yuklash...\nLED: ON\nLED: OFF\nLED: ON\nLED: OFF\n\n>>> Simulyatsiya ishlamoqda ✅"
+  };
+  let lines=(outputs[state.codeTab]||'Natija yo\'q').split('\n');
+  let i=0;
+  const id=setInterval(()=>{
+    if(i<lines.length){
+      state.codeOutput=(state.codeOutput?state.codeOutput+'\n':'')+lines[i];
+      const el=document.getElementById('code-output');
+      if(el){ el.textContent=state.codeOutput; el.style.color='#a6e3a1'; }
+      i++;
+    } else { clearInterval(id); state.codeRunning=false; }
+  },200);
+}
+function showCodeAI(q){
+  const answers=["Kodingizda sintaktik xato yo'q ✅","for tsikli — takrorlanadigan amallar uchun ishlatiladi","if/else — shartli operatorlar: agar ... bo'lsa, aks holda ...","Python da o'zgaruvchi e'lon qilish uchun: name = 'qiymat'","Arduino da pinMode() funksiyasi pin rejimini belgilaydi"];
+  alert('🤖 AI Mentor: '+answers[Math.floor(Math.random()*answers.length)]);
+}
+
+// ============================================================
+// SCRATCH STUDIO
+// ============================================================
+function renderScratchStudio(){
+  const scratchBlocks=[
+    {cat:'motion',col:'#4C97FF',blocks:["10 qadam yur","⬅️ 15° buriling","⬛ Markazga boring","x: (0) y: (0) qo'ying"]},
+    {cat:'looks',col:'#9966FF',blocks:["'Salom!' de","1 soniya 'Salom!' de","Keyingi kostumga o'ting","Hajmni 10% oshiring"]},
+    {cat:'control',col:'#FFAB19',blocks:["10 marta takrorla","Agar <> bo'lsa","Tugaguncha kutib tur","1 soniya kut"]},
+    {cat:'events',col:'#FFAB19',blocks:["🚩 bosilganda","Bu sprite bosilganda","Xabar olganda","Xabar yuborish"]},
+    {cat:'sensing',col:'#5CB1D6',blocks:["<sichqoncha bosilgan?>","Sichqoncha x","Sichqoncha y","<ushlanmoqda?>"]},
+    {cat:'math',col:'#59C059',blocks:["() + ()","() * ()","sqrt ()","() mod ()"]},
+  ];
+  const dropped=state.scratchBlocks||[];
+  return `<div style="height:calc(100vh - 64px);display:flex;overflow:hidden">
+    <!-- Blocks palette -->
+    <div style="width:200px;background:#f5f5f5;border-right:1px solid #ddd;overflow-y:auto;flex-shrink:0">
+      <div style="padding:10px 14px;font-weight:700;font-size:13px;color:#333;border-bottom:1px solid #ddd;background:#fff">🧩 Bloklar</div>
+      ${scratchBlocks.map(cat=>`
+        <div style="padding:6px 0">
+          <div style="padding:4px 14px;font-size:11px;font-weight:700;color:${cat.col};text-transform:uppercase;letter-spacing:.05em">${cat.cat}</div>
+          ${cat.blocks.map(b=>`<div draggable="true" ondragstart="event.dataTransfer.setData('text',this.innerText)" onclick="state.scratchBlocks=[...state.scratchBlocks||[],{txt:'${b}',col:'${cat.col}'}];renderScratchCanvas()" style="background:${cat.col};color:#fff;margin:3px 10px;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;user-select:none" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'">${b}</div>`).join('')}
+        </div>`).join('')}
+    </div>
+    <!-- Canvas area -->
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+      <div style="background:#fff;border-bottom:1px solid #ddd;padding:8px 14px;display:flex;align-items:center;gap:10px">
+        <button onclick="alert('▶ Animatsiya ishga tushdi!')" style="background:#1E8E3E;color:#fff;border:none;border-radius:8px;padding:7px 18px;font-size:14px;font-weight:700;cursor:pointer">▶ Ishga tushirish</button>
+        <button onclick="state.scratchBlocks=[];renderScratchCanvas()" style="background:#D93025;color:#fff;border:none;border-radius:8px;padding:7px 18px;font-size:14px;font-weight:700;cursor:pointer">⏹ To'xtatish</button>
+        <button onclick="state.scratchBlocks=[];render()" class="btn btn-ghost btn-sm">🔄 Tozalash</button>
+      </div>
+      <div style="flex:1;display:grid;grid-template-columns:1fr 1fr">
+        <!-- Script area -->
+        <div id="scratch-canvas" style="background:#fff;padding:16px;overflow-y:auto;border-right:1px solid #ddd;min-height:200px" ondrop="dropBlock(event)" ondragover="event.preventDefault()">
+          <div style="font-size:13px;color:#aaa;margin-bottom:12px">📋 Blokni bu yerga torting</div>
+          ${dropped.map(b=>`<div style="background:${b.col};color:#fff;padding:8px 14px;border-radius:8px;margin-bottom:6px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px"><span>⬛</span>${b.txt}</div>`).join('')}
+        </div>
+        <!-- Stage -->
+        <div style="background:#87CEEB;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden">
+          <div style="font-size:80px;animation:${dropped.length>0?'float 2s ease-in-out infinite':'none'};transition:.3s">😺</div>
+          <div style="position:absolute;bottom:0;left:0;right:0;height:60px;background:#8B4513;border-radius:0"></div>
+          <div style="position:absolute;bottom:60px;font-size:11px;color:#333;background:rgba(255,255,255,.85);padding:4px 10px;border-radius:10px">${dropped.length>0?'Animatsiya ishlamoqda...':'Skript yozib boshlang'}</div>
+        </div>
+      </div>
+    </div>
+    <!-- Sprites panel -->
+    <div style="width:120px;background:#f5f5f5;border-left:1px solid #ddd;overflow-y:auto;flex-shrink:0">
+      <div style="padding:8px 10px;font-weight:700;font-size:12px;border-bottom:1px solid #ddd;background:#fff">Spritelar</div>
+      ${['😺','🐕','🦋','🐸','🌟','🚀'].map(s=>`<div style="padding:12px;text-align:center;cursor:pointer;border-bottom:1px solid #eee;font-size:28px;transition:.15s" onmouseover="this.style.background='#E8F0FE'" onmouseout="this.style.background='transparent'">${s}</div>`).join('')}
+      <div style="padding:8px;text-align:center"><button onclick="alert('Sprite qo\'shish')" style="background:#1A73E8;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer">+ Qo'shish</button></div>
+    </div>
+  </div>
+  <style>@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}</style>`;
+}
+function renderScratchCanvas(){
+  const canvas=document.getElementById('scratch-canvas'); if(!canvas) return;
+  const dropped=state.scratchBlocks||[];
+  canvas.innerHTML=`<div style="font-size:13px;color:#aaa;margin-bottom:12px">📋 Blokni bu yerga torting</div>${dropped.map(b=>`<div style="background:${b.col};color:#fff;padding:8px 14px;border-radius:8px;margin-bottom:6px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px"><span>⬛</span>${b.txt}</div>`).join('')}`;
+}
+function dropBlock(e){ e.preventDefault(); const txt=e.dataTransfer.getData('text'); if(txt){state.scratchBlocks=[...(state.scratchBlocks||[]),{txt,col:'#4C97FF'}];renderScratchCanvas();}}
+
+// ============================================================
+// ARDUINO SIMULATOR
+// ============================================================
+function renderArduinoSim(){
+  return `<div class="page slide-in">
+    <div class="flex jb ai-c mb20" style="flex-wrap:wrap;gap:10px">
+      <div><h2>⚡ Arduino Simulyator</h2><p class="c-muted mt4">Virtual sxema yig'ing va testlang — Tinkercad uslubida</p></div>
+      <div class="flex g8">
+        <button onclick="alert('▶ Simulyatsiya boshlandi!')" class="btn btn-success">▶ Simulyatsiyani boshlash</button>
+        <button onclick="alert('Sxema saqlandi!')" class="btn btn-ghost">💾 Saqlash</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:160px 1fr;gap:16px;height:calc(100vh - 200px)">
+      <!-- Components -->
+      <div style="background:#fff;border:1px solid var(--border2);border-radius:var(--r2);padding:12px;overflow-y:auto">
+        <div style="font-size:12px;font-weight:700;color:var(--text3);margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em">Komponentlar</div>
+        ${[['🟦','Arduino Uno'],['📶','ESP32'],['💡','LED'],['🔴','Rezistor'],['🔵','Kondensator'],['🌡️','Temperatur sensor'],['💧','Namlik sensor'],['📟','LCD displey'],['⚙️','Servo motor'],['🔊','Buzzer'],['🔘','Tugma'],['⚡','Rele']].map(([ico,name])=>`
+          <div class="comp-btn" onclick="addComponent('${name}')" draggable="true">
+            <span style="font-size:22px">${ico}</span>
+            <span>${name}</span>
+          </div>`).join('')}
+      </div>
+      <!-- Canvas -->
+      <div id="circuit-canvas" style="background:repeating-linear-gradient(0deg,transparent,transparent 24px,#E8EAED 24px,#E8EAED 25px),repeating-linear-gradient(90deg,transparent,transparent 24px,#E8EAED 24px,#E8EAED 25px),#F8F9FA;border:1.5px solid var(--border);border-radius:var(--r2);position:relative;overflow:hidden">
+        <!-- Pre-placed components -->
+        <div id="arduino-board" style="position:absolute;left:80px;top:80px;background:linear-gradient(135deg,#2d5a27,#1a3a15);border-radius:12px;padding:14px;color:#fff;font-size:11px;font-family:var(--fmono);cursor:move;box-shadow:0 4px 16px rgba(0,0,0,.3);min-width:140px" ondragover="event.preventDefault()" draggable="true">
+          <div style="font-weight:700;font-size:13px;margin-bottom:8px">🟦 Arduino Uno</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;font-size:10px">
+            ${['3.3V','5V','GND','D0','D1','D2','D3','D4','D5','D6','D7','A0'].map(p=>`<div style="background:rgba(255,255,255,.1);padding:2px 5px;border-radius:3px">${p}</div>`).join('')}
+          </div>
+        </div>
+        <div id="led-comp" style="position:absolute;left:280px;top:120px;font-size:36px;cursor:move;transition:filter .3s" id="led-el">💡</div>
+        <div style="position:absolute;left:240px;top:148px;width:40px;height:2px;background:#EF4444;transform:rotate(-20deg)"></div>
+        <div style="position:absolute;left:230px;top:158px;width:50px;height:2px;background:#000;transform:rotate(-20deg)"></div>
+        <div style="position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:6px 12px;border-radius:8px">
+          🖱️ Komponentni bosing va sxemaga qo'shing
+        </div>
+        <!-- Serial monitor -->
+        <div style="position:absolute;right:10px;top:10px;width:200px;background:#1e1e2e;border-radius:10px;padding:10px;font-family:var(--fmono);font-size:11px;color:#a6e3a1">
+          <div style="color:#6c7086;margin-bottom:6px;font-size:10px">Serial Monitor</div>
+          <div id="serial-out">// Simulyatsiyani boshlang...</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:14px;background:#FEF7E0;border:1px solid #F9AB00;border-radius:var(--r);padding:12px 16px;font-size:13px">
+      💡 <strong>Foydalanish:</strong> Chap paneldan komponent tanlang → sxemaga bosib qo'shing → "Simulyatsiyani boshlash" tugmasini bosing
+    </div>
+  </div>`;
+}
+function addComponent(name){
+  const canvas=document.getElementById('circuit-canvas'); if(!canvas) return;
+  const div=document.createElement('div');
+  div.style.cssText=`position:absolute;left:${150+Math.random()*200}px;top:${150+Math.random()*150}px;background:#fff;border:1.5px solid #1A73E8;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:move;box-shadow:0 2px 8px rgba(0,0,0,.1)`;
+  div.textContent='+ '+name;
+  canvas.appendChild(div);
+  const out=document.getElementById('serial-out');
+  if(out) out.textContent+='\n> '+name+' qo\'shildi';
+}
+
+// ============================================================
+// VIRTUAL LAB
+// ============================================================
+function renderVirtualLab(){
+  const exps=[
+    {ico:'⚡',title:'Elektr zanjiri',sub:'Fizika',desc:'Rezistorlar, kondensator va LED bilan zanjir yig\'ing',color:'#1A73E8'},
+    {ico:'🔬',title:'Kuch va harakat',sub:'Fizika',desc:"Nyuton qonunlari bo'yicha tajriba o'tkazing",color:'#1E8E3E'},
+    {ico:'🧲',title:'Magnit maydon',sub:'Fizika',desc:'Magnit kuchlanish chiziqlari va induktsiya',color:'#7B2FBE'},
+    {ico:'🌍',title:'Quyosh tizimi',sub:'Astronomiya',desc:"Sayyoralar harakati va gravitatsiya simulyatsiyasi",color:'#F9AB00'},
+    {ico:'🧪',title:'Kimyoviy reaksiyalar',sub:'Kimyo',desc:'Kislota va ishqor reaksiyasi, pH o\'lchash',color:'#D93025'},
+    {ico:'🦠',title:'Mikroorganizmlar',sub:'Biologiya',desc:'Mikroskop ostida bakteriya va hujayra tuzilishi',color:'#00897B'},
+    {ico:'💧',title:'Suv tsikli',sub:'Biologiya',desc:"Buglanish, kondensatsiya va yog'in tsikli",color:'#1A73E8'},
+    {ico:'🌡️',title:'Issiqlik almashish',sub:'Fizika',desc:'Issiqlik o\'tkazuvchanlik va nurlanish tajriba',color:'#F9AB00'},
+  ];
+  if(state.labExperiment){
+    const e=exps.find(x=>x.title===state.labExperiment)||exps[0];
+    return `<div class="page slide-in">
+      <button onclick="state.labExperiment=null;render()" class="btn btn-ghost btn-sm mb16">← Orqaga</button>
+      <div class="flex jb ai-c mb20" style="flex-wrap:wrap;gap:10px">
+        <div><h2>${e.ico} ${e.title}</h2><p class="c-muted mt4">${e.sub} · Virtual tajriba</p></div>
+        <div class="flex g8">
+          <button onclick="alert('▶ Tajriba boshlandi!')" class="btn btn-success">▶ Boshlash</button>
+          <button onclick="alert('Natijalar saqlandi!')" class="btn btn-ghost">💾 Natijani saqlash</button>
+        </div>
+      </div>
+      <!-- Lab canvas -->
+      <div style="background:linear-gradient(180deg,#E3F2FD 0%,#BBDEFB 100%);border-radius:var(--r2);min-height:380px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;border:2px solid #90CAF9;margin-bottom:16px;position:relative;overflow:hidden">
+        <div style="font-size:80px">${e.ico}</div>
+        <div style="font-size:18px;font-weight:600;color:#1565C0">${e.title} — Virtual muhit</div>
+        <div style="font-size:14px;color:#1976D2;text-align:center;max-width:400px">${e.desc}</div>
+        <div class="flex g12" style="flex-wrap:wrap;justify-content:center">
+          ${['Parametr 1: 5V','Parametr 2: 100Ω','Natija: 0.05A','Temperatura: 25°C'].map(p=>`<div style="background:rgba(255,255,255,.8);padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;color:#1565C0;border:1px solid #90CAF9">${p}</div>`).join('')}
+        </div>
+        <!-- Animated elements -->
+        <div style="position:absolute;top:20px;right:20px;background:rgba(255,255,255,.9);border-radius:10px;padding:10px 14px;font-size:13px">
+          ⏱ Vaqt: <strong id="lab-timer">0.0s</strong>
+        </div>
+      </div>
+      <!-- Controls -->
+      <div class="card">
+        <h4 class="mb14">🎛️ Boshqaruv paneli</h4>
+        <div class="g3">
+          ${['Kuchlanish (V)','Rezistans (Ω)','Ток (A)'].map((lbl,i)=>`<div>
+            <label class="label">${lbl}</label>
+            <input type="range" min="0" max="100" value="${[50,40,30][i]}" style="width:100%" oninput="document.getElementById('val-${i}').textContent=this.value"/>
+            <div style="text-align:center;font-size:13px;font-weight:600;color:var(--blue)" id="val-${i}">${[50,40,30][i]}</div>
+          </div>`).join('')}
+        </div>
+        <div class="mt16">
+          <h4 class="mb10">📋 Kuzatishlar</h4>
+          <textarea class="input" placeholder="Tajriba kuzatishlaringizni yozing..." style="min-height:80px"></textarea>
+        </div>
+      </div>
+    </div>`;
+  }
+  return `<div class="page slide-in">
+    <div class="mb20"><h2>🔬 Virtual Laboratoriya</h2><p class="c-muted mt4">Fizika, Kimyo, Biologiya tajribalarini xavfsiz virtual muhitda bajaring</p></div>
+    <div class="g4">
+      ${exps.map(e=>`<div class="exp-card" onclick="state.labExperiment='${e.title}';render()">
+        <div style="font-size:40px;margin-bottom:10px">${e.ico}</div>
+        <span class="badge" style="background:${e.color}15;color:${e.color};margin-bottom:8px">${e.sub}</span>
+        <h4 style="margin-bottom:6px">${e.title}</h4>
+        <p style="font-size:12px;color:var(--text3);line-height:1.5">${e.desc}</p>
+        <button style="margin-top:12px;background:${e.color};color:#fff;border:none;border-radius:20px;padding:6px 16px;font-size:12px;font-weight:600;cursor:pointer;width:100%">▶ Boshlash</button>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// 3D STUDIO
+// ============================================================
+function render3DStudio(){
+  return `<div class="page slide-in">
+    <div class="flex jb ai-c mb20" style="flex-wrap:wrap;gap:10px">
+      <div><h2>📦 3D Studio</h2><p class="c-muted mt4">3D modellar yarating va 3D printer uchun tayyorlang</p></div>
+      <div class="flex g8">
+        <button onclick="alert('STL fayl sifatida saqlandi!')" class="btn btn-ghost">💾 STL saqlash</button>
+        <button onclick="alert('OBJ formatda eksport qilindi!')" class="btn btn-ghost">📤 OBJ eksport</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:140px 1fr 180px;gap:14px;height:calc(100vh - 200px)">
+      <!-- Tools -->
+      <div style="background:#fff;border:1px solid var(--border2);border-radius:var(--r2);padding:10px;overflow-y:auto">
+        <div style="font-size:11px;font-weight:700;color:var(--text3);margin-bottom:10px;text-transform:uppercase">Shakllar</div>
+        ${[['📦','Kub'],['⭕','Sfera'],['🔵','Silindr'],['🔺','Konus'],['💎','Prizma'],['🌀','Torus'],['⭐','Yulduz'],['🔷','Piramida']].map(([ico,name])=>`<div onclick="add3DObject('${name}')" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r);cursor:pointer;font-size:13px;font-weight:500;margin-bottom:4px;transition:.15s" onmouseover="this.style.background='var(--blue-l)';this.style.color='var(--blue)'" onmouseout="this.style.background='transparent';this.style.color=''"><span>${ico}</span>${name}</div>`).join('')}
+        <div style="border-top:1px solid var(--border2);margin:10px 0;padding-top:10px;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase">Asboblar</div>
+        ${[['🖱️','Tanlash'],['↔️','Ko\'chirish'],['↩️','Aylanish'],['⤡','O\'lcham']].map(([ico,name])=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r);cursor:pointer;font-size:13px" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">${ico} ${name}</div>`).join('')}
+      </div>
+      <!-- 3D Canvas -->
+      <div id="canvas3d" style="background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);border-radius:var(--r2);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px" onmousemove="rotate3D(event)">
+        <div id="3d-scene" style="width:260px;height:260px;position:relative;transform-style:preserve-3d">
+          <div style="width:130px;height:130px;background:rgba(26,115,232,.6);border:2px solid #1A73E8;transform:rotateX(20deg) rotateY(30deg);margin:auto;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 0 30px rgba(26,115,232,.4)">📦</div>
+        </div>
+        <div id="objects-3d" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;max-width:400px"></div>
+        <div style="position:absolute;top:12px;left:12px;color:rgba(255,255,255,.6);font-size:12px;font-family:var(--fmono)">
+          🖱️ Aylantirish uchun harakatlanting
+        </div>
+        <div style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,.5);border-radius:8px;padding:8px 12px;font-family:var(--fmono);font-size:11px;color:#89b4fa">
+          X: 0 &nbsp; Y: 0 &nbsp; Z: 0<br>
+          Masshtab: 1.0x
+        </div>
+        <!-- Grid floor -->
+        <div style="position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:220px;height:60px;background:linear-gradient(to bottom,transparent,rgba(26,115,232,.1));border-top:1px solid rgba(26,115,232,.2)"></div>
+      </div>
+      <!-- Properties -->
+      <div style="background:#fff;border:1px solid var(--border2);border-radius:var(--r2);padding:14px;overflow-y:auto">
+        <div style="font-size:12px;font-weight:700;color:var(--text3);margin-bottom:14px;text-transform:uppercase">Xossalar</div>
+        ${[['Kengligi','100'],['Balandligi','100'],['Chuqurligi','100']].map(([lbl,v])=>`<div class="fg" style="margin-bottom:12px">
+          <label class="label" style="font-size:11px">${lbl} (mm)</label>
+          <input type="number" class="input" value="${v}" style="padding:6px 10px"/>
+        </div>`).join('')}
+        <div class="fg" style="margin-bottom:12px">
+          <label class="label" style="font-size:11px">Rang</label>
+          <input type="color" value="#1A73E8" style="width:100%;height:36px;border:1.5px solid var(--border);border-radius:var(--r);cursor:pointer"/>
+        </div>
+        <div class="fg" style="margin-bottom:12px">
+          <label class="label" style="font-size:11px">Material</label>
+          <select class="input" style="padding:6px 10px">
+            <option>Plastik (PLA)</option>
+            <option>ABS plastik</option>
+            <option>Shaffof</option>
+            <option>Metal uslub</option>
+          </select>
+        </div>
+        <button onclick="alert('3D printer uchun tayyor!')" class="btn btn-primary btn-sm w100" style="justify-content:center">🖨️ Printer uchun tayyorla</button>
+      </div>
+    </div>
+  </div>`;
+}
+function add3DObject(name){
+  const el=document.getElementById('objects-3d'); if(!el) return;
+  const obj=document.createElement('div');
+  const emojis={Kub:'📦',Sfera:'⭕',Silindr:'🔵',Konus:'🔺',Prizma:'💎',Torus:'🌀',Yulduz:'⭐',Piramida:'🔷'};
+  obj.style.cssText='background:rgba(26,115,232,.2);border:1px solid rgba(26,115,232,.4);border-radius:8px;padding:6px 10px;font-size:13px;color:#89b4fa;cursor:pointer';
+  obj.textContent=(emojis[name]||'📦')+' '+name;
+  el.appendChild(obj);
+}
+function rotate3D(e){ const scene=document.getElementById('3d-scene'); if(!scene) return; const r=scene.getBoundingClientRect(); const x=(e.clientX-r.left-r.width/2)/5; const y=(e.clientY-r.top-r.height/2)/5; scene.style.transform=`rotateX(${-y}deg) rotateY(${x}deg)`; }
+
+// ============================================================
+// COMPETITIONS
+// ============================================================
+function renderCompetitions(){
+  return `<div class="page slide-in">
+    <div class="mb20"><h2>🏆 Musobaqalar</h2><p class="c-muted mt4">STEAM yo'nalishlari bo'yicha musobaqalar va olimpiadalar</p></div>
+    <div class="g2">
+      ${DB.competitions.map(c=>`<div class="comp-card">
+        <div class="flex jb ai-c mb12">
+          <div>
+            <h3 class="mb4">${c.title}</h3>
+            <div class="flex g8"><span class="badge bg-blue">${c.sub}</span>
+              <span class="badge ${c.status==='open'?'bg-green':'bg-orange'}">${c.status==='open'?'✅ Ochiq':'⏳ Tez kunda'}</span>
+            </div>
+          </div>
+          <span style="font-size:32px">${c.sub==='Informatika'?'💻':c.sub==='STEAM'?'🔬':c.sub==='Python'?'🐍':'⚡'}</span>
+        </div>
+        <div style="background:var(--surface2);border-radius:var(--r);padding:12px;margin-bottom:14px">
+          <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:4px">🏅 Sovrin: ${c.prize}</div>
+          <div style="font-size:12px;color:var(--text3)">📅 Muddat: ${c.deadline} &nbsp;·&nbsp; 👥 ${c.parts} ishtirokchi</div>
+        </div>
+        <div class="flex g10">
+          <button onclick="alert('Musobaqaga ro\\'yxatdan o\\'tildi! ✅')" class="btn btn-primary btn-sm" ${c.status!=='open'?'disabled':''}>Qatnashish</button>
+          <button class="btn btn-ghost btn-sm">📋 Batafsil</button>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// LEADERBOARD
+// ============================================================
+function renderLeaderboard(){
+  const u=state.user;
+  return `<div class="page slide-in">
+    <div class="mb20"><h2>⭐ Reyting Jadvali</h2><p class="c-muted mt4">Sinf bo'yicha eng yaxshi o'quvchilar</p></div>
+    <!-- Top 3 podium -->
+    <div class="flex" style="justify-content:center;align-items:flex-end;gap:16px;margin-bottom:28px;flex-wrap:wrap">
+      ${[DB.leaderboard[1],DB.leaderboard[0],DB.leaderboard[2]].map((l,i)=>{
+        const heights=[130,160,110]; const medals=['🥈','🥇','🥉']; const sizes=[90,110,90];
+        return `<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+          <div class="avatar" style="width:${sizes[i]}px;height:${sizes[i]}px;font-size:${sizes[i]/3}px;background:${l.color};color:#fff;border:4px solid ${['silver','gold','#cd7f32'][i]};box-shadow:0 0 20px ${l.color}50">${l.av}</div>
+          <div style="font-weight:700;font-size:14px;text-align:center">${l.name}</div>
+          <div style="font-size:12px;color:var(--text3)">${l.cls}</div>
+          <div style="font-size:24px">${medals[i]}</div>
+          <div style="background:${l.color};color:#fff;border-radius:20px;padding:4px 14px;font-weight:700;font-size:14px">${l.pts} ball</div>
+          <div style="background:${['silver','gold','#cd7f32'][i]};height:${heights[i]}px;width:80px;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff">${[2,1,3][i]}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <!-- Full list -->
+    <div class="card">
+      <table>
+        <thead><tr>
+          <th style="width:50px">#</th>
+          <th>O'quvchi</th>
+          <th>Sinf</th>
+          <th style="text-align:center">Ball</th>
+          <th style="text-align:center">Daraja</th>
+          <th style="text-align:center">Badgelar</th>
+        </tr></thead>
+        <tbody>
+          ${DB.leaderboard.map(l=>{
+            const st=DB.studentStats[l.sid]||{};
+            return `<tr style="${l.sid===u?.id?'background:var(--blue-l);':''}">
+              <td style="font-size:18px">${l.rank===1?'🥇':l.rank===2?'🥈':l.rank===3?'🥉':l.rank}</td>
+              <td><div class="flex ai-c g10">
+                <div class="avatar av-sm" style="background:${l.color};color:#fff">${l.av}</div>
+                <div><div style="font-weight:600">${l.name}</div>${l.sid===u?.id?'<div style="font-size:11px;color:var(--blue)">Bu siz!</div>':''}</div>
+              </div></td>
+              <td><span class="badge bg-blue">${l.cls}</span></td>
+              <td style="text-align:center;font-weight:700;color:var(--blue)">${l.pts}</td>
+              <td style="text-align:center">🌟 ${st.lvl||1}</td>
+              <td style="text-align:center">${(st.badges||[]).map(bid=>{ const b=DB.badges.find(x=>x.id===bid); return b?`<span title="${b.desc}">${b.icon}</span>`:''}).join(' ')}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// PORTFOLIO
+// ============================================================
+function renderPortfolio(){
+  const u=state.user; const st=DB.studentStats[u?.id]||{};
+  const tab=state.portfolioTab||'projects';
+  return `<div class="page slide-in">
+    <!-- Profile header -->
+    <div style="background:linear-gradient(135deg,#1E8E3E,#1565C0);border-radius:20px;padding:24px;margin-bottom:20px;color:#fff">
+      <div class="flex ai-c g16" style="flex-wrap:wrap">
+        <div class="avatar av-lg" style="background:rgba(255,255,255,.25);color:#fff;border:3px solid rgba(255,255,255,.5);font-size:22px">${u?.av}</div>
+        <div style="flex:1">
+          <h2 style="color:#fff;margin-bottom:4px">${u?.name}</h2>
+          <div style="opacity:.85;font-size:13px">🎒 ${u?.cls} sinf &nbsp;·&nbsp; ID: ${u?.id}</div>
+          <div class="flex g10 mt10" style="flex-wrap:wrap">
+            ${(st.badges||[]).map(bid=>{ const b=DB.badges.find(x=>x.id===bid); return b?`<div title="${b.name}" style="width:34px;height:34px;border-radius:8px;font-size:18px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center">${b.icon}</div>`:''}).join('')}
+          </div>
+        </div>
+        <div class="flex g12" style="flex-wrap:wrap">
+          ${[['🌟','Daraja',st.lvl||1],['⭐','Ball',st.pts||0],['✅','Bajarildi',st.done||0],['📈','O\'rtacha',(st.avg||0)+'%']].map(([ico,lbl,v])=>`
+            <div style="background:rgba(255,255,255,.15);border-radius:12px;padding:10px 16px;text-align:center">
+              <div style="font-size:18px">${ico}</div>
+              <div style="font-size:20px;font-weight:700">${v}</div>
+              <div style="font-size:11px;opacity:.8">${lbl}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab${tab==='projects'?' active':''}" onclick="state.portfolioTab='projects';render()">📁 Loyihalar</button>
+      <button class="tab${tab==='certs'?' active':''}" onclick="state.portfolioTab='certs';render()">🎓 Sertifikatlar</button>
+      <button class="tab${tab==='badges'?' active':''}" onclick="state.portfolioTab='badges';render()">🏅 Badgelar</button>
+    </div>
+    ${tab==='projects'?`<div class="portfolio-grid">
+      ${DB.projects.filter(p=>p.sid===u?.id).map(p=>`<div class="card card-hover">
+        <div style="font-size:36px;text-align:center;padding:16px;background:var(--surface2);border-radius:var(--r);margin-bottom:12px">${p.type==='arduino'?'⚡':p.type==='web'?'🌐':p.type==='scratch'?'🧩':'💻'}</div>
+        <h4 class="mb4">${p.title}</h4>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:10px">${p.desc}</p>
+        <div class="flex g6" style="flex-wrap:wrap;margin-bottom:10px">${p.tags.map(t=>`<span class="badge bg-blue" style="font-size:11px">${t}</span>`).join('')}</div>
+        <div class="flex jb ai-c"><span style="font-size:12px;color:var(--text3)">📅 ${p.date}</span><span style="font-weight:700;color:var(--green)">${p.score}/100</span></div>
+      </div>`).join('')||'<div class="card" style="text-align:center;padding:40px;grid-column:1/-1;color:var(--text3)">Hali loyiha yo\'q<br><button onclick="nav(\'code-studio\')" class="btn btn-primary mt12">💻 Birinchi loyihani yarating</button></div>'}
+    </div>`:
+    tab==='certs'?`<div class="g2">
+      ${[{title:"Python Dasturlash Asoslari",date:'2025-05-15',score:95,color:'#1A73E8'},{title:'HTML & CSS Veb Dizayn',date:'2025-05-28',score:90,color:'#1E8E3E'}].map(c=>`<div class="cert-card" style="background:linear-gradient(135deg,${c.color},${c.color}88)">
+        <div style="font-size:40px;margin-bottom:12px">🎓</div>
+        <div style="font-size:11px;opacity:.8;margin-bottom:4px;text-transform:uppercase;letter-spacing:.1em">Sertifikat</div>
+        <h3 style="color:#fff;margin-bottom:8px">${c.title}</h3>
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">${u?.name}</div>
+        <div style="font-size:12px;opacity:.8">${c.date} · Ball: ${c.score}/100</div>
+        <button onclick="alert('Sertifikat yuklab olindi!')" style="margin-top:14px;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);border-radius:20px;padding:6px 16px;color:#fff;cursor:pointer;font-size:13px">📥 Yuklab olish</button>
+      </div>`).join('')}
+    </div>`:
+    `<div class="g4">
+      ${DB.badges.map(b=>{
+        const owned=(st.badges||[]).includes(b.id);
+        return `<div style="background:#fff;border:2px solid ${owned?b.color+'40':'var(--border2)'};border-radius:var(--r2);padding:20px;text-align:center;opacity:${owned?1:.5};transition:.2s" onmouseover="${owned?'this.style.boxShadow=\'var(--shadow)\'':''}" onmouseout="this.style.boxShadow='none'">
+          <div style="font-size:44px;margin-bottom:8px">${b.icon}</div>
+          <div style="font-weight:700;font-size:14px;color:${b.color}">${b.name}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px">${b.desc}</div>
+          ${owned?'<div style="margin-top:10px;font-size:12px;font-weight:600;color:var(--green)">✅ Qo\'lga kiritilgan</div>':'<div style="margin-top:10px;font-size:12px;color:var(--text4)">🔒 Hali qo\'lga kiritilmagan</div>'}
+        </div>`;
+      }).join('')}
+    </div>`}
+  </div>`;
+}
+
+// ============================================================
+// AI MENTOR
+// ============================================================
+function renderAIMentor(){
+  return `<div style="height:calc(100vh - 64px);display:flex;flex-direction:column">
+    <div style="background:linear-gradient(135deg,#1A73E8,#7B2FBE);padding:20px 24px;color:#fff;flex-shrink:0">
+      <div class="flex ai-c g12">
+        <div style="width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:24px">🤖</div>
+        <div><h2 style="color:#fff">AI Mentor</h2><div style="opacity:.85;font-size:13px">Sun'iy intellekt yordamchisi · Har doim tayyor</div></div>
+        <div class="flex g6 ml-auto" style="flex-wrap:wrap;margin-left:auto">
+          ${[['💻','Kod yordam'],['📚','Dars tushuntirish'],['✅','Topshiriq'],['💡','Loyiha g\'oya']].map(([ico,lbl])=>`<button onclick="askAI('${lbl} haqida savol bering')" style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:5px 12px;color:#fff;cursor:pointer;font-size:12px">${ico} ${lbl}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div id="ai-chat" style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;background:#F8F9FA">
+      ${state.aiMessages.map(m=>`<div class="flex" style="justify-content:${m.role==='user'?'flex-end':'flex-start'}"><div class="ai-msg ${m.role}" style="${m.role==='ai'?'':''}"><pre style="white-space:pre-wrap;font-family:var(--font);margin:0">${m.text}</pre></div></div>`).join('')}
+    </div>
+    <div style="padding:14px 20px;background:#fff;border-top:1px solid var(--border2);display:flex;gap:10px;flex-shrink:0">
+      <textarea id="ai-input" placeholder="Savolingizni yozing... (Enter yuborish, Shift+Enter yangi qator)" class="input" style="flex:1;resize:none;min-height:44px;max-height:120px;padding:10px 14px" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAIMessage();}">${state.aiInput||''}</textarea>
+      <button onclick="sendAIMessage()" class="btn btn-primary" style="padding:10px 18px;align-self:flex-end">📤 Yuborish</button>
+    </div>
+  </div>`;
+}
+const AI_RESPONSES=[
+  "Ajoyib savol! 🎯\n\nBu mavzu bo'yicha qisqacha tushuntiraman:\n\nPython dagi `for` tsikl quyidagicha ishlaydi:\n```python\nfor i in range(10):\n    print(i)\n```\nBu kod 0 dan 9 gacha sonlarni chiqaradi.",
+  "🤖 Kodni tahlil qildim. Quyidagi xatolarni topdim:\n\n1. ✅ Sintaktik xato yo'q\n2. ⚠️ O'zgaruvchi nomi aniqroq bo'lishi mumkin\n3. 💡 Funksiyaga ajratish tavsiya qilinadi",
+  "💡 Loyiha g'oyasi:\n\n**Aqlli issiqxona tizimi:**\n- Arduino UNO + DHT22 sensor\n- Suv tomizish avtomati\n- LCD displey\n- WiFi orqali monitoring\n\nBu loyiha STEAM musobaqasiga ham mos!",
+  "📚 Elektr zanjiri haqida:\n\nOm qonuni: U = I × R\n- U = kuchlanish (Volt)\n- I = tok (Amper)\n- R = qarshilik (Om)\n\nMisol: 5V, 100Ω → I = 5/100 = 0.05A",
+  "🌟 Siz yaxshi ish qilyapsiz!\n\nTopshiriqni bajarish uchun:\n1. Muammoni kichik qismlarga bo'ling\n2. Har bir qismni alohida testlang\n3. Natijani solishtirib ko'ring\n\nSavolingiz bo'lsa, qo'rqmay bering!",
+];
+function sendAIMessage(){
+  const inp=document.getElementById('ai-input'); if(!inp) return;
+  const txt=inp.value.trim(); if(!txt) return;
+  state.aiMessages.push({role:'user',text:txt});
+  state.aiInput='';
+  inp.value='';
+  // Simulate AI response
+  setTimeout(()=>{
+    const resp=AI_RESPONSES[Math.floor(Math.random()*AI_RESPONSES.length)];
+    state.aiMessages.push({role:'ai',text:resp});
+    render();
+    const chat=document.getElementById('ai-chat');
+    if(chat) chat.scrollTop=chat.scrollHeight;
+  },600);
+  render();
+  const chat=document.getElementById('ai-chat');
+  if(chat) chat.scrollTop=chat.scrollHeight;
+}
+function askAI(topic){ state.aiInput=topic; render(); }
+
+// ============================================================
+// ADMIN DASHBOARD
+// ============================================================
+function renderAdminDash(){
+  return `<div class="page slide-in">
+    <h2 class="mb20">🛡️ Administrator paneli</h2>
+    <div class="g4 mb24">
+      ${[{ico:'👥',lbl:"Jami o'quvchi",val:DB.users.filter(u=>u.role==='student').length,clr:'#1A73E8',bg:'#E8F0FE'},
+         {ico:'👨‍🏫',lbl:"O'qituvchilar",val:DB.users.filter(u=>u.role==='teacher').length,clr:'#1E8E3E',bg:'#E6F4EA'},
+         {ico:'🏫',lbl:'Sinflar',val:DB.classes.length,clr:'#7B2FBE',bg:'#F3E8FD'},
+         {ico:'📋',lbl:'Topshiriqlar',val:DB.assignments.length,clr:'#F9AB00',bg:'#FEF7E0'},
+      ].map(s=>`<div class="stat-card"><div class="stat-icon" style="background:${s.bg}">${s.ico}</div><div><div style="font-size:26px;font-weight:700;color:${s.clr}">${s.val}</div><div style="font-size:12px;color:var(--text3)">${s.lbl}</div></div></div>`).join('')}
+    </div>
+    <div class="g2">
+      <div class="card">
+        <h3 class="mb14">📊 Sinf statistikasi</h3>
+        ${DB.classes.map((c,i)=>{
+          const colors=['#1A73E8','#1E8E3E','#7B2FBE','#D93025'];
+          const pct=Math.round(c.students/30*100);
+          return `<div style="margin-bottom:14px">
+            <div class="flex jb ai-c mb4"><span style="font-size:13px;font-weight:600">${c.name}</span><span style="font-size:13px;font-weight:700;color:${colors[i]}">${c.students} o'q.</span></div>
+            <div class="progress"><div class="pf" style="width:${pct}%;background:${colors[i]}"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="card">
+        <h3 class="mb14">⚡ Tezkor amallar</h3>
+        ${[['➕',"Yangi o'quvchi qo'shish",'admin-users'],['👨‍🏫',"O'qituvchi qo'shish",'admin-users'],['🏫','Sinf yaratish','admin-users'],['📊','Batafsil statistika','admin-stats']].map(([ico,lbl,page])=>`
+          <button onclick="nav('${page}')" style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#F8F9FA;border-radius:10px;border:none;width:100%;font-size:14px;cursor:pointer;margin-bottom:8px;text-align:left;transition:.15s" onmouseover="this.style.background='var(--blue-l)';this.style.color='var(--blue)'" onmouseout="this.style.background='#F8F9FA';this.style.color=''"><span style="font-size:18px">${ico}</span>${lbl}</button>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderAdminUsers(){
+  return `<div class="page slide-in">
+    <div class="flex jb ai-c mb20">
+      <h2>👥 Foydalanuvchilar</h2>
+      <button onclick="alert('Yangi foydalanuvchi qo\'shish')" class="btn btn-primary">➕ Qo'shish</button>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>ID</th><th>Ism</th><th>Rol</th><th>Sinf/Fan</th><th>Holat</th><th>Amal</th></tr></thead>
+        <tbody>
+          ${DB.users.map(u=>`<tr>
+            <td style="font-family:var(--fmono);font-weight:600">${u.id}</td>
+            <td><div class="flex ai-c g8"><div class="avatar av-sm" style="background:${u.color};color:#fff">${u.av}</div><span>${u.name}</span></div></td>
+            <td><span class="badge ${u.role==='teacher'?'bg-blue':u.role==='admin'?'bg-red':'bg-green'}">${u.role==='teacher'?"O'qituvchi":u.role==='admin'?'Admin':"O'quvchi"}</span></td>
+            <td style="color:var(--text3)">${u.cls||u.subject||'—'}</td>
+            <td><span class="badge bg-green">✅ Faol</span></td>
+            <td class="flex g8"><button class="btn btn-ghost btn-sm">✏️</button><button class="btn btn-ghost btn-sm" style="color:var(--red)">🗑️</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderAdminStats(){
+  return `<div class="page slide-in">
+    <h2 class="mb20">📊 Statistika</h2>
+    <div class="g3 mb20">
+      ${[{ico:'📋',lbl:"Jami topshiriqlar",val:DB.assignments.length,clr:'#1A73E8',bg:'#E8F0FE'},{ico:'✅',lbl:'Baholangan javoblar',val:DB.submissions.filter(s=>s.status==='graded').length,clr:'#1E8E3E',bg:'#E6F4EA'},{ico:'🏆',lbl:'Berilgan sertifikatlar',val:8,clr:'#F9AB00',bg:'#FEF7E0'}].map(s=>`<div class="stat-card"><div class="stat-icon" style="background:${s.bg}">${s.ico}</div><div><div style="font-size:26px;font-weight:700;color:${s.clr}">${s.val}</div><div style="font-size:12px;color:var(--text3)">${s.lbl}</div></div></div>`).join('')}
+    </div>
+    <div class="card">
+      <h3 class="mb16">📈 Oylik faollik</h3>
+      <div style="display:flex;align-items:flex-end;gap:8px;height:160px;padding:0 8px">
+        ${['Yanvar','Fevral','Mart','Aprel','May','Iyun'].map((m,i)=>{
+          const vals=[45,62,78,55,90,72]; const val=vals[i];
+          return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+            <div style="font-size:12px;font-weight:600;color:var(--blue)">${val}</div>
+            <div style="width:100%;background:linear-gradient(to top,#1A73E8,#4285F4);border-radius:6px 6px 0 0;height:${val*1.4}px;transition:.6s"></div>
+            <div style="font-size:11px;color:var(--text3)">${m}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// PROFILE
+// ============================================================
+function renderProfile(){
+  const u=state.user; const st=DB.studentStats[u?.id]||{};
+  return `<div class="page slide-in" style="max-width:680px">
+    <h2 class="mb20">👤 Profil</h2>
+    <div class="card mb16">
+      <div class="flex ai-c g16" style="flex-wrap:wrap">
+        <div class="avatar av-lg" style="background:${u?.color};color:#fff;font-size:22px">${u?.av}</div>
+        <div style="flex:1">
+          <h2 style="margin-bottom:4px">${u?.name}</h2>
+          <div style="color:var(--text3);font-size:13px">${u?.cls||u?.subject||''} &nbsp;·&nbsp; ID: ${u?.id}</div>
+        </div>
+        <button onclick="alert('Profil tahrirlash')" class="btn btn-outline btn-sm">✏️ Tahrirlash</button>
+      </div>
+    </div>
+    <div class="card mb16">
+      <h4 class="mb14">Shaxsiy ma'lumotlar</h4>
+      ${[['👤','Ism',u?.name],['🎒',u?.role==='student'?'Sinf':'Fan',u?.cls||u?.subject||'—'],['🆔','ID',u?.id],['🔐','Parol','••••••••']].map(([ico,lbl,val])=>`<div class="flex jb ai-c" style="padding:10px 0;border-bottom:1px solid #F1F3F4">
+        <span style="color:var(--text3);font-size:13px">${ico} ${lbl}</span>
+        <span style="font-weight:600;font-size:13px">${val}</span>
+      </div>`).join('')}
+    </div>
+    ${u?.role==='student'?`<div class="card">
+      <h4 class="mb14">📊 O'quv statistikasi</h4>
+      <div class="g2">
+        ${[['⭐','Jami ball',st.pts||0],['🌟','Daraja',st.lvl||1],['✅','Bajarilgan',st.done||0],['📈',"O'rtacha",(st.avg||0)+'%']].map(([ico,lbl,val])=>`<div style="background:var(--surface2);border-radius:var(--r);padding:14px;text-align:center">
+          <div style="font-size:24px;margin-bottom:4px">${ico}</div>
+          <div style="font-size:22px;font-weight:700;color:var(--blue)">${val}</div>
+          <div style="font-size:12px;color:var(--text3)">${lbl}</div>
+        </div>`).join('')}
+      </div>
+    </div>`:''}
+  </div>`;
+}
+
+// ============================================================
+// BIND EVENTS
+// ============================================================
+function bindAll(){
+  // Close dropdowns when clicking outside
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('.nav-notif')&&!e.target.closest('[onclick*="toggleNotif"]')){
+      if(state.showNotif){ state.showNotif=false; updateNavbar(); }
+    }
+    if(!e.target.closest('.profile-btn')&&!e.target.closest('[onclick*="toggleProfile"]')){
+      if(state.showProfile){ state.showProfile=false; updateNavbar(); }
+    }
+  }, {once:true});
+  // focus textarea if present
+  const codeEd=document.getElementById('code-editor');
+  if(codeEd){ codeEd.value=state.code[state.codeTab]||getDefaultCode(state.codeTab); }
+}
+
+function updateNavbar(){
+  const nb=document.querySelector('.navbar');
+  if(nb){
+    const tmp=document.createElement('div');
+    tmp.innerHTML=renderNavbar();
+    nb.parentNode.replaceChild(tmp.firstElementChild, nb);
+  }
+}
+
+// ============================================================
+// SCHEDULE DATA
+// ============================================================
+DB.schedule=[
+  {day:'Dushanba',time:'08:00',sub:'Informatika',cls:'9-A',room:'Lab-1',tid:'T001'},
+  {day:'Dushanba',time:'09:00',sub:'Informatika',cls:'9-B',room:'Lab-1',tid:'T001'},
+  {day:'Seshanba',time:'10:00',sub:'Informatika',cls:'10-A',room:'Lab-2',tid:'T002'},
+  {day:'Chorshanba',time:'08:00',sub:'Informatika',cls:'9-A',room:'Lab-1',tid:'T001'},
+  {day:'Payshanba',time:'11:00',sub:'Matematika',cls:'10-B',room:'Lab-2',tid:'T002'},
+  {day:'Juma',time:'09:00',sub:'Informatika',cls:'9-B',room:'Lab-1',tid:'T001'},
+];
+
+// ============================================================
+// START
+// ============================================================
+render();
+</script>
+</body>
+</html>
